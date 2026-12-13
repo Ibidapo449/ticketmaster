@@ -1,28 +1,20 @@
-import 'dart:async';
-
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:ticketmaster/providers/colorProvider.dart';
-import 'package:ticketmaster/screens/my_tickets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:ticketmaster/model/EventInfo.dart';
 import 'package:ticketmaster/screens/widgets/ticket_pending_modal.dart';
 import 'package:ticketmaster/screens/widgets/ticket_successful_modal.dart';
+import 'package:ticketmaster/theme/transfer_light_theme.dart';
 import 'package:ticketmaster/utils/general_admission_utils.dart';
 
-import '../../model/EventInfo.dart' show EventInfo;
+const _transferBlue = Color(0xff0755df);
 
-/// Stateful bottom sheet handling transfer flow
 class TransferBottomSheet extends StatefulWidget {
   final EventInfo event;
   final Future<void> Function()? onTransferSubmitted;
 
-  const TransferBottomSheet({
-    Key? key,
-    required this.event,
-    this.onTransferSubmitted,
-  }) : super(key: key);
+  const TransferBottomSheet(
+      {super.key, required this.event, this.onTransferSubmitted});
 
   @override
   State<TransferBottomSheet> createState() => _TransferBottomSheetState();
@@ -30,55 +22,481 @@ class TransferBottomSheet extends StatefulWidget {
 
 class _TransferBottomSheetState extends State<TransferBottomSheet> {
   int _stage = 1;
-  late final List<bool> _checkboxStates;
-  late final TextEditingController _ticketController;
-  late final TextEditingController _seatController;
-
-  bool _isEditingNumberOfTicketSelected = false;
-  final TextEditingController _numberOfTicketSelectedEditingController =
-      TextEditingController();
-
-  bool _isEditingSeat = false;
-  final TextEditingController _seatEditingController = TextEditingController();
-
-  String _numberOfTicketSelected = '2 Ticket Selected';
-  String _seat = '15, 16, 17, 18';
-  bool _isDoubleTap = false;
+  late final List<bool> _selected;
+  final _first = TextEditingController();
+  final _last = TextEditingController();
+  final _email = TextEditingController();
+  final _phone = TextEditingController();
+  final _note = TextEditingController();
+  bool _useEmail = true;
   bool _isSubmittingTransfer = false;
 
   @override
   void initState() {
     super.initState();
-    _checkboxStates = List<bool>.filled(widget.event.ticketCount, false);
-    _ticketController = TextEditingController();
-    _seatController = TextEditingController();
-    _loadSavedText();
+    _selected = List.filled(widget.event.ticketCount, false);
+    for (final controller in [_first, _last, _email, _phone]) {
+      controller.addListener(_refresh);
+    }
   }
+
+  void _refresh() => setState(() {});
 
   @override
   void dispose() {
-    _ticketController.dispose();
-    _seatController.dispose();
+    for (final controller in [_first, _last, _email, _phone, _note]) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
-  int get _selectedCount => _checkboxStates.where((c) => c).length;
+  int get _selectedCount => _selected.where((value) => value).length;
+  bool get _generalAdmission => hasGeneralAdmissionRule(
+      section: widget.event.section, row: widget.event.row);
+  bool get _canSubmit =>
+      !_isSubmittingTransfer &&
+      _selectedCount > 0 &&
+      _first.text.trim().isNotEmpty &&
+      _last.text.trim().isNotEmpty &&
+      (_useEmail
+          ? RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(_email.text.trim())
+          : _phone.text.replaceAll(RegExp(r'\D'), '').length >= 7);
 
-  void _nextStage() => setState(() => _stage = _stage % 3 + 1);
-  void _previousStage() => setState(() => _stage = _stage > 1 ? _stage - 1 : 1);
-  void _resetStage() => setState(() => _stage = 1);
-  _saveText(String newText, String key) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    prefs.setString(key, newText);
+  String _ticketLabel(int index) {
+    if (_generalAdmission) return '${index + 1}';
+    final firstSeat = int.tryParse(widget.event.seat);
+    return firstSeat == null ? widget.event.seat : '${firstSeat + index}';
   }
 
-  _loadSavedText() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _numberOfTicketSelected =
-          prefs.getString('numberof_ticketselected') ?? _numberOfTicketSelected;
-      _seat = prefs.getString('seat') ?? _seat;
-    });
+  String get _selectionDescription {
+    final indices = [
+      for (int i = 0; i < _selected.length; i++)
+        if (_selected[i]) i
+    ];
+    final consecutive = indices.length > 1 &&
+        indices.last - indices.first + 1 == indices.length;
+    return consecutive
+        ? '${_ticketLabel(indices.first)}-${_ticketLabel(indices.last)}'
+        : indices.map(_ticketLabel).join(', ');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    return TransferLightTheme(
+      child: Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * .65,
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+            child: Material(
+              color: Colors.white,
+              child: Column(children: [
+                _header(),
+                Expanded(
+                    child: _stage == 1
+                        ? _selection()
+                        : _stage == 2
+                            ? _recipientChoice()
+                            : _recipientForm()),
+                _footer(),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _header() => Column(children: [
+        const SizedBox(height: 5),
+        Container(
+            width: 36,
+            height: 5,
+            decoration: BoxDecoration(
+                color: const Color(0xffc7c7c7),
+                borderRadius: BorderRadius.circular(8))),
+        SizedBox(
+            height: 47,
+            child: Center(
+                child: Text(
+              _stage == 1
+                  ? 'SELECT TICKETS TO TRANSFER'
+                  : _stage == 2
+                      ? 'TRANSFER TO'
+                      : 'TRANSFER TICKETS',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ))),
+        const Divider(height: 1, thickness: 1, color: Color(0xffe8e8e8)),
+      ]);
+
+  Widget _selection() => ListView(padding: EdgeInsets.zero, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 30),
+          child: Row(children: [
+            Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text.rich(
+                      TextSpan(children: [
+                        const TextSpan(
+                            text: 'Section ',
+                            style: TextStyle(color: Color(0xff717171))),
+                        TextSpan(
+                            text: widget.event.section,
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold)),
+                        if (!_generalAdmission) ...[
+                          const TextSpan(
+                              text: '   Row ',
+                              style: TextStyle(color: Color(0xff717171))),
+                          TextSpan(
+                              text: widget.event.row,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold)),
+                        ],
+                      ]),
+                      maxLines: 1,
+                      style: const TextStyle(fontSize: 14),
+                    ),
+                  ),
+                  if (_generalAdmission) ...[
+                    const SizedBox(height: 4),
+                    const Text('General Admission',
+                        style: TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.bold)),
+                  ],
+                ])),
+            Image.asset('assets/images/ticket-inactive.PNG',
+                width: 25, height: 25, color: const Color(0xff666666)),
+            const SizedBox(width: 8),
+            Text(
+                '${widget.event.ticketCount} ${widget.event.ticketCount == 1 ? 'ticket' : 'tickets'}',
+                style: const TextStyle(fontSize: 17, color: Color(0xff666666))),
+          ]),
+        ),
+        SizedBox(
+            height: 94,
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              scrollDirection: Axis.horizontal,
+              itemCount: _selected.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 16),
+              itemBuilder: (context, index) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Semantics(
+                  label:
+                      '${_generalAdmission ? 'Ticket' : 'Seat'} ${_ticketLabel(index)}',
+                  selected: _selected[index],
+                  button: true,
+                  child: InkWell(
+                    key: ValueKey('transfer-ticket-$index'),
+                    onTap: () =>
+                        setState(() => _selected[index] = !_selected[index]),
+                    borderRadius: BorderRadius.circular(11),
+                    child: Container(
+                      width: 82,
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(11),
+                          boxShadow: const [
+                            BoxShadow(
+                                color: Color(0x10000000),
+                                blurRadius: 8,
+                                offset: Offset(0, 5))
+                          ]),
+                      child: Column(children: [
+                        Container(
+                            height: 31,
+                            alignment: Alignment.center,
+                            decoration: const BoxDecoration(
+                                color: _transferBlue,
+                                borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(11))),
+                            child: Text(
+                                '${_generalAdmission ? 'TICKET' : 'SEAT'} ${_ticketLabel(index)}',
+                                style: const TextStyle(
+                                    fontSize: 14, color: Colors.white))),
+                        Expanded(
+                            child: Center(
+                                child: Icon(
+                                    _selected[index]
+                                        ? Icons.check_circle
+                                        : Icons.radio_button_unchecked,
+                                    color: _selected[index]
+                                        ? _transferBlue
+                                        : const Color(0xff666666),
+                                    size: 28))),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            )),
+        const SizedBox(height: 4),
+        const Divider(height: 1, color: Color(0xffe8e8e8)),
+      ]);
+
+  Widget _recipientChoice() => LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(children: [
+                    _choice('Select From Contacts', Icons.contacts_outlined,
+                        () {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                          content: Text(
+                              'Contact selection is not available yet. Please enter a recipient manually.')));
+                    }),
+                    const SizedBox(height: 15),
+                    _choice(
+                        'Manually Enter A Recipient',
+                        Icons.add_circle_outline,
+                        () => setState(() => _stage = 3)),
+                    const SizedBox(height: 48),
+                    Container(
+                        width: 82,
+                        height: 82,
+                        padding: const EdgeInsets.all(22),
+                        decoration: const BoxDecoration(
+                            color: Color(0xfff8f8f8), shape: BoxShape.circle),
+                        child: SvgPicture.asset('assets/images/send-paper.svg',
+                            colorFilter: const ColorFilter.mode(
+                                Color(0xff858d91), BlendMode.srcIn))),
+                    const SizedBox(height: 18),
+                    const Text('Transfer Tickets Via Email or Text Message',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xff626262))),
+                    const SizedBox(height: 18),
+                    const Text(
+                        'Select Email or mobile number to transfer tickets to\nyour recipient.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 13,
+                            height: 1.6,
+                            color: Color(0xff717171))),
+                  ]),
+                )),
+          ));
+
+  Widget _choice(String title, IconData icon, VoidCallback onTap) => SizedBox(
+        width: double.infinity,
+        height: 46,
+        child: OutlinedButton(
+            onPressed: onTap,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xff171717),
+              side: const BorderSide(color: Color(0xff333333)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4)),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Flexible(
+                  child: Text(title,
+                      style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w600))),
+              const SizedBox(width: 8),
+              Icon(icon, size: 26),
+            ])),
+      );
+
+  Widget _recipientForm() => ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        children: [
+          Text(
+              '$_selectedCount ${_selectedCount == 1 ? 'Ticket' : 'Tickets'} Selected',
+              style: const TextStyle(fontSize: 16)),
+          const SizedBox(height: 5),
+          Text.rich(
+              TextSpan(children: [
+                const TextSpan(
+                    text: 'Section ',
+                    style: TextStyle(color: Color(0xff717171))),
+                TextSpan(
+                    text:
+                        '${widget.event.section}, ${_generalAdmission ? 'General Admission' : 'Row ${widget.event.row}'}, ',
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                TextSpan(
+                    text: _generalAdmission ? 'TICKET ' : 'SEAT ',
+                    style: const TextStyle(color: Color(0xff717171))),
+                TextSpan(
+                    text: _selectionDescription,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+              ]),
+              style: const TextStyle(fontSize: 12)),
+          const SizedBox(height: 18),
+          _field('First Name*', 'Enter First Name', _first, TextInputType.name),
+          _field('Last Name*', 'Enter Last Name', _last, TextInputType.name),
+          _useEmail
+              ? _field('Email*', 'Enter Email Address', _email,
+                  TextInputType.emailAddress)
+              : _field('Mobile Number*', 'Enter Mobile Number', _phone,
+                  TextInputType.phone),
+          Align(
+              alignment: Alignment.centerLeft,
+              child: InkWell(
+                onTap: () => setState(() => _useEmail = !_useEmail),
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      _useEmail
+                          ? 'Use Mobile Number Instead'
+                          : 'Use Email Instead',
+                      style: const TextStyle(
+                          fontSize: 14, decoration: TextDecoration.underline),
+                    )),
+              )),
+          const SizedBox(height: 20),
+          _field('Note', '', _note, TextInputType.multiline, lines: 3),
+        ],
+      );
+
+  Widget _field(String label, String hint, TextEditingController controller,
+          TextInputType keyboard,
+          {int lines = 1}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label,
+              style: const TextStyle(fontSize: 12, color: Color(0xff717171))),
+          const SizedBox(height: 6),
+          TextField(
+              controller: controller,
+              keyboardType: keyboard,
+              maxLines: lines,
+              textCapitalization: keyboard == TextInputType.name
+                  ? TextCapitalization.words
+                  : TextCapitalization.none,
+              style: const TextStyle(fontSize: 14, color: Color(0xff171717)),
+              decoration: InputDecoration(
+                hintText: hint,
+                isDense: true,
+                hintStyle:
+                    const TextStyle(fontSize: 14, color: Color(0xff999999)),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+                enabledBorder: const OutlineInputBorder(
+                    borderRadius: BorderRadius.zero,
+                    borderSide:
+                        BorderSide(color: Color(0xffd4d4d4), width: 1.5)),
+                focusedBorder: const OutlineInputBorder(
+                    borderRadius: BorderRadius.zero,
+                    borderSide: BorderSide(color: _transferBlue, width: 1.5)),
+              )),
+        ]),
+      );
+
+  Widget _footer() => Container(
+        color: const Color(0xfff7f7f7),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: SafeArea(
+            top: false,
+            child: SizedBox(
+                height: 50,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    if (_stage == 1)
+                      Text('$_selectedCount Selected',
+                          style: const TextStyle(
+                              fontSize: 14, color: Color(0xff717171)))
+                    else
+                      TextButton(
+                          onPressed: _isSubmittingTransfer
+                              ? null
+                              : () => setState(() => _stage--),
+                          style: TextButton.styleFrom(
+                              foregroundColor: const Color(0xff0050b6),
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size(0, 48)),
+                          child: const Row(children: [
+                            Icon(Icons.chevron_left, size: 20),
+                            SizedBox(width: 2),
+                            Text('Back',
+                                style: TextStyle(
+                                    fontSize: 14, fontWeight: FontWeight.w600))
+                          ])),
+                    if (_stage == 1)
+                      TextButton(
+                          onPressed: _selectedCount == 0
+                              ? null
+                              : () => setState(() => _stage = 2),
+                          style: TextButton.styleFrom(
+                              foregroundColor: _transferBlue,
+                              disabledForegroundColor: const Color(0xffb6b6b6),
+                              padding: EdgeInsets.zero),
+                          child: const Row(children: [
+                            Text('TRANSFER TO',
+                                style: TextStyle(
+                                    fontSize: 14, fontWeight: FontWeight.w600)),
+                            Icon(Icons.chevron_right, size: 20)
+                          ])),
+                    if (_stage == 3)
+                      Flexible(
+                          child: GestureDetector(
+                        onDoubleTap: !_canSubmit ? null : _showPending,
+                        onLongPress: !_canSubmit
+                            ? null
+                            : () async {
+                                if (await _showTransferConfirmationDialog() &&
+                                    mounted) {
+                                  await _handleTransferSubmission();
+                                }
+                              },
+                        child: SizedBox(
+                            height: 50,
+                            child: FilledButton(
+                              onPressed:
+                                  _canSubmit ? _handleTransferSubmission : null,
+                              style: FilledButton.styleFrom(
+                                  backgroundColor: _transferBlue,
+                                  foregroundColor: Colors.white,
+                                  disabledBackgroundColor:
+                                      const Color(0xffb9ccef),
+                                  disabledForegroundColor:
+                                      const Color(0xffdce4f4),
+                                  shape: const RoundedRectangleBorder(),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16)),
+                              child: _isSubmittingTransfer
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2, color: Colors.white))
+                                  : Text(
+                                      'Transfer $_selectedCount ${_selectedCount == 1 ? 'Ticket' : 'Tickets'}',
+                                      style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600)),
+                            )),
+                      )),
+                  ],
+                ))),
+      );
+
+  void _showPending() {
+    final navigatorContext = Navigator.of(context).context;
+    Navigator.of(context).pop();
+    AwesomeDialog(
+            context: navigatorContext,
+            headerAnimationLoop: false,
+            animType: AnimType.bottomSlide,
+            dialogType: DialogType.noHeader,
+            body: const TicketTransferPendinglModal())
+        .show();
   }
 
   Future<void> _handleTransferSubmission() async {
@@ -101,9 +519,11 @@ class _TransferBottomSheetState extends State<TransferBottomSheet> {
       return;
     }
 
+    final navigatorContext = Navigator.of(context).context;
     Navigator.of(context).pop();
+    if (!navigatorContext.mounted) return;
     AwesomeDialog(
-      context: context,
+      context: navigatorContext,
       headerAnimationLoop: false,
       animType: AnimType.bottomSlide,
       dialogType: DialogType.noHeader,
@@ -111,765 +531,12 @@ class _TransferBottomSheetState extends State<TransferBottomSheet> {
     ).show();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return FractionallySizedBox(
-      heightFactor: 0.63,
-      child: Scaffold(
-        body: SafeArea(
-            child: _stage == 1
-                ? _buildSeatSelection(context)
-                : _stage == 2
-                    ? _buildSelectManual(context)
-                    : ManualEntryForm(
-                        onTransferSubmit: _handleTransferSubmission,
-                        isSubmittingTransfer: _isSubmittingTransfer,
-                      )),
-      ),
-    );
-  }
-
-  Widget _buildSeatSelection(BuildContext context) {
-    final colorProv = context.watch<ColorProvider>();
-    return Column(
-      children: [
-        const SizedBox(
-          height: 20,
-        ),
-        const Align(
-            alignment: Alignment.center,
-            child: Text('SELECT TICKETS TRANSFER TICKET')),
-        Divider(
-          color: Colors.grey.shade200,
-        ),
-        const SizedBox(
-          height: 15,
-        ),
-        // Padding(
-        //   padding: const EdgeInsets.symmetric(horizontal: 16),
-        //   child: Container(
-        //     height: 90,
-        //     width: MediaQuery.of(context).size.width,
-        //     decoration: BoxDecoration(
-        //       borderRadius: BorderRadius.circular(5),
-        //       border: Border.all(color: Colors.black54),
-        //     ),
-        //     child: Padding(
-        //       padding: const EdgeInsets.all(12.0),
-        //       child: Row(
-        //         children: [
-        //           const Column(
-        //             children: [
-        //               SizedBox(
-        //                 height: 30,
-        //                 width: 30,
-        //                 child: Icon(
-        //                   Icons.info_outline_rounded,
-        //                   color: Colors.grey,
-        //                 ),
-        //               ),
-        //             ],
-        //           ),
-        //           const SizedBox(
-        //             width: 7,
-        //           ),
-        //           Column(
-        //             children: [
-        //               Expanded(
-        //                 child: SizedBox(
-        //                   width: MediaQuery.of(context).size.width * .75,
-        //                   // color: Colors.black,
-        //                   child: const FittedBox(
-        //                     child: Text(
-        //                       "Only transfer tickets to people you know and\ntrust to ensure everyone stays safe and\nsocially distanced.",
-        //                       style: TextStyle(
-        //                         color: Colors.black87,
-        //                         fontSize: 18,
-        //                       ),
-        //                     ),
-        //                   ),
-        //                 ),
-        //               )
-        //             ],
-        //           )
-        //         ],
-        //       ),
-        //     ),
-        //   ),
-        // ),
-        const SizedBox(
-          height: 10,
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 5),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        "Sec ",
-                        style: TextStyle(
-                            color: Colors.black.withOpacity(.7), fontSize: 16),
-                      ),
-                      Text(
-                        '${widget.event.section},',
-                        style: TextStyle(
-                            color: Colors.black.withOpacity(.7), fontSize: 15),
-                      )
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      if (hasGeneralAdmissionRule(
-                        section: widget.event.section,
-                        row: widget.event.row,
-                      ))
-                        Text(
-                          " General Admission",
-                          style: TextStyle(
-                              color: Colors.black.withOpacity(.7),
-                              fontSize: 15),
-                        )
-                      else ...[
-                        Text(
-                          " Row ",
-                          style: TextStyle(
-                              color: Colors.black.withOpacity(.7),
-                              fontSize: 15),
-                        ),
-                        Text(
-                          widget.event.row,
-                          style: TextStyle(
-                              color: Colors.black.withOpacity(.7),
-                              fontSize: 16),
-                        ),
-                      ]
-                    ],
-                  ),
-                ],
-              ),
-              Text(
-                "${widget.event.ticketCount.toString()} Tickets",
-                style: TextStyle(
-                  color: Colors.black.withOpacity(.7),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 15),
-          child: SingleChildScrollView(
-            child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: 90,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: ListView.builder(
-                        physics: const ClampingScrollPhysics(),
-                        shrinkWrap: true,
-                        scrollDirection: Axis.horizontal,
-                        itemCount: widget.event.ticketCount,
-                        itemBuilder: (BuildContext context, int index) =>
-                            Padding(
-                          padding: const EdgeInsets.only(right: 20),
-                          child: Card(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.grey),
-                                  borderRadius: const BorderRadius.all(
-                                      Radius.circular(10))),
-                              height: 82,
-                              width: 80,
-                              child: Column(
-                                children: [
-                                  Container(
-                                    decoration: BoxDecoration(
-                                        color: !colorProv.isPrimary
-                                            ? colorProv.currentColor
-                                            : Color(0xff0361cb),
-                                        borderRadius: BorderRadius.vertical(
-                                          top: Radius.circular(9),
-                                        )),
-                                    height: 30,
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            const Text(
-                                              "SEAT ",
-                                              style: TextStyle(
-                                                  color: Colors.white),
-                                            ),
-                                            Text(
-                                              widget.event.seat == '1'
-                                                  ? ''
-                                                  : widget.event.seat == '-'
-                                                      ? widget.event.seat
-                                                      : (int.parse(widget
-                                                                  .event.seat) +
-                                                              index)
-                                                          .toString(),
-                                              style: const TextStyle(
-                                                  color: Colors.white),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Container(
-                                    color: Colors.transparent,
-                                    height: 50,
-                                    child: Center(
-                                      child: CustomCircleCheckbox(
-                                        isChecked: _checkboxStates[index],
-                                        onChanged: (v) => setState(
-                                            () => _checkboxStates[index] = v!),
-                                      ),
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ]),
-          ),
-        ),
-        const SizedBox(
-          height: 15,
-        ),
-        Divider(
-          color: Colors.grey.shade300,
-        ),
-        const Spacer(),
-        Column(
-          children: [
-            Container(
-              height: 45,
-              width: MediaQuery.of(context).size.width,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.only(left: 10.0, right: 10.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "$_selectedCount Selected",
-                      style: TextStyle(
-                        color: Colors.black.withOpacity(.7),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: _selectedCount > 0 ? _nextStage : null,
-                      onLongPress: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: const Center(
-                                child: Text("Please, select all tickets")),
-                            duration: const Duration(seconds: 2),
-                            behavior: SnackBarBehavior.floating,
-                            margin: const EdgeInsets.symmetric(
-                                horizontal: 100, vertical: 10),
-                            backgroundColor: Colors.black,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        children: [
-                          GestureDetector(
-                            onTap: _selectedCount > 0 ? _nextStage : null,
-                            child: Text(
-                              "TRANSFER TO",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xff0361cb).withOpacity(.8),
-                              ),
-                            ),
-                          ),
-                          const Icon(
-                            Icons.keyboard_arrow_right,
-                            color: const Color(0xff0361cb),
-                            size: 25,
-                          )
-                        ],
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            ),
-          ],
-        )
-      ],
-    );
-  }
-
-  Widget _buildSelectManual(BuildContext context) {
-    return Column(
-      // shrinkWrap: true,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      // crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Column(
-          children: [
-            const SizedBox(
-              height: 20,
-            ),
-            const Align(
-                alignment: Alignment.center, child: Text('TRANSFER TO')),
-            Divider(
-              color: Colors.grey.shade200,
-            ),
-            const SizedBox(
-              height: 15,
-            ),
-            Column(
-              children: [
-                Container(
-                  width: MediaQuery.of(context).size.width * .8,
-                  height: 40,
-                  decoration: BoxDecoration(
-                      border: Border.all(color: Color(0xff0377e2))),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text(
-                        'Select From Contacts',
-                        style: TextStyle(
-                            color: Color(0xff0377e2),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500),
-                      ),
-                      const SizedBox(
-                        width: 7,
-                      ),
-                      Image.asset(
-                        'assets/images/contact.jpg',
-                        height: 25,
-                        width: 25,
-                        fit: BoxFit.scaleDown,
-                      )
-                    ],
-                  ),
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                GestureDetector(
-                  onTap: () {
-                    _nextStage();
-                  },
-                  child: Container(
-                    width: MediaQuery.of(context).size.width * .8,
-                    height: 40,
-                    decoration: BoxDecoration(
-                        border: Border.all(color: const Color(0xff0377e2))),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text(
-                          'Manually Enter A Recipient',
-                          style: TextStyle(
-                              color: Color(0xff0377e2),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500),
-                        ),
-                        const SizedBox(
-                          width: 7,
-                        ),
-                        SvgPicture.asset(
-                          'assets/images/add-circle.svg',
-                          color: const Color(0xff0377e2),
-                          height: 25,
-                          width: 25,
-                          fit: BoxFit.scaleDown,
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        SizedBox(
-            child: Column(
-          children: [
-            Container(
-              height: 100,
-              width: 100,
-              decoration: BoxDecoration(
-                  color: Colors.grey.withOpacity(.1),
-                  borderRadius: BorderRadius.circular(100)),
-              child: Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: SvgPicture.asset(
-                  'assets/images/send-paper.svg',
-                  height: 45,
-                  width: 45,
-                  fit: BoxFit.scaleDown,
-                ),
-              ),
-            ),
-            const SizedBox(
-              width: 250,
-              child: Text(
-                'Transfer Ticket Via Email or Text Message',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-            ),
-            const SizedBox(
-              height: 20,
-            ),
-            const SizedBox(
-              width: 300,
-              child: Text(
-                'Select an Email or mobile number to transfer tickets to your recipient',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.normal),
-              ),
-            ),
-          ],
-        )),
-        SizedBox(
-          child: Container(
-            height: 45,
-            width: MediaQuery.of(context).size.width,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade100,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.only(left: 10.0, right: 10.0),
-              child: GestureDetector(
-                onTap: () {
-                  _previousStage();
-                },
-                child: const Row(
-                  children: [
-                    Icon(
-                      Icons.arrow_back_ios,
-                      color: Color(0xff0377e2),
-                    ),
-                    Text(
-                      "BACK",
-                      style: TextStyle(
-                        color: Color(0xff0377e2),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        )
-      ],
-    );
-  }
-
-  Widget _buildManualEntry(BuildContext context) {
-    final colorProv = context.watch<ColorProvider>();
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: ListView(
-        shrinkWrap: true,
-        // crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Align(
-              alignment: Alignment.center, child: Text('TRANSFER TICKET')),
-          const Divider(),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                _isEditingNumberOfTicketSelected = true;
-                _numberOfTicketSelectedEditingController.text =
-                    _numberOfTicketSelected;
-              });
-            },
-            child: _isEditingNumberOfTicketSelected
-                ? TextField(
-                    controller: _numberOfTicketSelectedEditingController,
-                    style: const TextStyle(color: Colors.grey),
-                    onSubmitted: (newText) {
-                      if (newText.isNotEmpty) {
-                        _saveText(newText, 'numberof_ticketselected');
-
-                        setState(() {
-                          _numberOfTicketSelected = newText;
-                          _isEditingNumberOfTicketSelected = false;
-                        });
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Ticket Price cannot be empty'),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
-                      }
-                    },
-                  )
-                : Text(
-                    _numberOfTicketSelected,
-                    style: const TextStyle(
-                      color: Colors.black,
-                    ),
-                  ),
-          ),
-          const SizedBox(
-            height: 15,
-          ),
-          Row(
-            children: [
-              Row(
-                children: [
-                  Text(
-                    "Sec ",
-                    style: TextStyle(color: Colors.black.withOpacity(.4)),
-                  ),
-                  Text(
-                    '${widget.event.section} ',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  )
-                ],
-              ),
-              GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _isEditingSeat = true;
-                    _seatEditingController.text = _seat;
-                  });
-                },
-                child: Row(
-                  children: [
-                    Text(
-                      "Row ",
-                      style: TextStyle(color: Colors.black.withOpacity(.4)),
-                    ),
-                    Text(
-                      '${widget.event.row} ',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    )
-                  ],
-                ),
-              ),
-              Row(
-                children: [
-                  _isEditingSeat
-                      ? Container(
-                          color: Colors.transparent,
-                          width: 180,
-                          child: TextField(
-                            controller: _seatEditingController,
-                            style: const TextStyle(color: Colors.grey),
-                            onSubmitted: (newText) {
-                              if (newText.isNotEmpty) {
-                                _saveText(newText, 'seat');
-
-                                setState(() {
-                                  _seat = newText;
-                                  _isEditingSeat = false;
-                                });
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Seat cannot be empty'),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
-                              }
-                            },
-                          ),
-                        )
-                      : _seat != '1'
-                          ? GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  _isEditingSeat = true;
-                                  _seatEditingController.text = _seat;
-                                });
-                              },
-                              child: Row(
-                                children: [
-                                  Text(
-                                    "Seat ",
-                                    style: TextStyle(
-                                        color: Colors.black.withOpacity(.4)),
-                                  ),
-                                  Text(
-                                    _seat,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w600),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : const SizedBox()
-                ],
-              )
-            ],
-          ),
-          const SizedBox(
-            height: 15,
-          ),
-          const Text("First Name"),
-          transferTicketContainer(context, text: "First Name", height: 40.0),
-          const SizedBox(
-            height: 15,
-          ),
-          const Text("Last Name"),
-          const SizedBox(
-            height: 3,
-          ),
-          transferTicketContainer(context, text: "Last Name", height: 40.0),
-          const SizedBox(
-            height: 15,
-          ),
-          const Text("Email or Mobile Number"),
-          const SizedBox(
-            height: 3,
-          ),
-          transferTicketContainer(context,
-              text: "Email or Mobile Number", height: 40.0),
-          const SizedBox(
-            height: 15,
-          ),
-          const Text("Note"),
-          const SizedBox(
-            height: 3,
-          ),
-          Container(
-              height: 120,
-              width: MediaQuery.of(context).size.width,
-              decoration:
-                  BoxDecoration(border: Border.all(color: Colors.black)),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                child: TextField(
-                  cursorColor: Colors.black,
-                  decoration: InputDecoration(
-                      border: InputBorder.none,
-                      focusedBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.transparent))),
-                ),
-              )),
-          const SizedBox(
-            height: 25,
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              GestureDetector(
-                onTap: () {
-                  _resetStage();
-                },
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.keyboard_arrow_left,
-                      color: colorProv.currentColor,
-                    ),
-                    Text(
-                      "BACK",
-                      style: TextStyle(
-                        color: colorProv.currentColor,
-                      ),
-                    )
-                  ],
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  Timer(const Duration(milliseconds: 300), () {
-                    if (!_isDoubleTap) {
-                      _handleTransferSubmission();
-                    }
-                  });
-                },
-                onDoubleTap: () {
-                  _isDoubleTap = true;
-                  Navigator.of(context).pop();
-                  AwesomeDialog(
-                    context: context,
-                    headerAnimationLoop: false,
-                    animType: AnimType.bottomSlide,
-                    dialogType: DialogType.noHeader,
-                    body: const TicketTransferPendinglModal(),
-                  ).show();
-                  Future.delayed(const Duration(milliseconds: 300), () {
-                    _isDoubleTap = false; // Reset the flag after the delay
-                  });
-                },
-                child: Container(
-                  height: 40,
-                  width: 210,
-                  decoration: BoxDecoration(
-                    color: colorProv.currentColor,
-                  ),
-                  child: Center(
-                      child: Text(
-                    widget.event.ticketCount == 1
-                        ? "Transfer Ticket"
-                        : "Transfer Tickets",
-                    style: const TextStyle(color: Colors.white),
-                  )),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(
-            height: 10,
-          )
-        ],
-      ),
-    );
-  }
-}
-
-class ManualEntryForm extends StatefulWidget {
-  final Future<void> Function() onTransferSubmit;
-  final bool isSubmittingTransfer;
-
-  const ManualEntryForm({
-    super.key,
-    required this.onTransferSubmit,
-    required this.isSubmittingTransfer,
-  });
-
-  @override
-  State<ManualEntryForm> createState() => _ManualEntryFormState();
-}
-
-class _ManualEntryFormState extends State<ManualEntryForm> {
-  bool showEmail = true;
-  bool _isDoubleTap = false;
-
-  void _resetStage() {
-    // define your stage reset logic here if needed
-  }
-
   Future<bool> _showTransferConfirmationDialog() async {
     final result = await showDialog<bool>(
       context: context,
       builder: (context) {
-        return Dialog(
+        return TransferLightTheme(
+            child: Dialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -931,181 +598,10 @@ class _ManualEntryFormState extends State<ManualEntryForm> {
               ],
             ),
           ),
-        );
+        ));
       },
     );
 
     return result ?? false;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colorProv = context.watch<ColorProvider>();
-
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: ListView(
-        shrinkWrap: true,
-        children: [
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Container(color: Colors.black, width: 30, height: 3),
-            ],
-          ),
-          const SizedBox(height: 20),
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'RECIPIENT DETAILS',
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          const Text("First Name",
-              style: TextStyle(fontWeight: FontWeight.w700)),
-          transferTicketContainer(context, text: "First Name", height: 40.0),
-          const SizedBox(height: 15),
-          const Text("Last Name",
-              style: TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 3),
-          transferTicketContainer(context, text: "Last Name", height: 40.0),
-          const SizedBox(height: 15),
-          if (showEmail) ...[
-            const Text("Email", style: TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 3),
-            transferTicketContainer(context,
-                text: "Enter Email Address", height: 40.0),
-          ] else ...[
-            const Text("Mobile Number",
-                style: TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 3),
-            transferTicketContainer(context,
-                height: 40.0, showCountryCode: true),
-          ],
-          const SizedBox(height: 15),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                showEmail = !showEmail;
-              });
-            },
-            child: Text(
-              showEmail ? 'Use Mobile Number instead' : 'Use Email instead',
-              style: const TextStyle(
-                decoration: TextDecoration.underline,
-                decorationColor: Color.fromARGB(255, 1, 104, 188),
-                color: Colors.blue,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          const Text("Note", style: TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 3),
-          Container(
-            height: 120,
-            width: MediaQuery.of(context).size.width,
-            decoration: BoxDecoration(border: Border.all(color: Colors.grey)),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              child: TextField(
-                cursorColor: Colors.black,
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  focusedBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: Colors.transparent),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 25),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              GestureDetector(
-                onTap: _resetStage,
-                child: Row(
-                  children: [
-                    Icon(Icons.keyboard_arrow_left,
-                        color: colorProv.currentColor),
-                    Text("BACK",
-                        style: TextStyle(color: colorProv.currentColor)),
-                  ],
-                ),
-              ),
-              GestureDetector(
-                onTap: widget.isSubmittingTransfer
-                    ? null
-                    : () {
-                        Timer(const Duration(milliseconds: 300), () {
-                          if (!_isDoubleTap) {
-                            widget.onTransferSubmit();
-                          }
-                        });
-                      },
-                onLongPress: widget.isSubmittingTransfer
-                    ? null
-                    : () async {
-                        _isDoubleTap = true;
-                        final shouldContinue =
-                            await _showTransferConfirmationDialog();
-                        _isDoubleTap = false;
-                        if (!mounted || !shouldContinue) {
-                          return;
-                        }
-                        widget.onTransferSubmit();
-                      },
-                onDoubleTap: widget.isSubmittingTransfer
-                    ? null
-                    : () {
-                        _isDoubleTap = true;
-                        Navigator.of(context).pop();
-                        AwesomeDialog(
-                          context: context,
-                          headerAnimationLoop: false,
-                          animType: AnimType.bottomSlide,
-                          dialogType: DialogType.noHeader,
-                          body: const TicketTransferPendinglModal(),
-                        ).show();
-                        Future.delayed(const Duration(milliseconds: 300), () {
-                          _isDoubleTap = false;
-                        });
-                      },
-                child: Container(
-                  height: 40,
-                  width: 190,
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      color: Colors.black),
-                  child: Center(
-                    child: widget.isSubmittingTransfer
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.blue),
-                            ),
-                          )
-                        : const Text(
-                            "Transfer Tickets",
-                            style: TextStyle(color: Colors.white),
-                          ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-        ],
-      ),
-    );
   }
 }

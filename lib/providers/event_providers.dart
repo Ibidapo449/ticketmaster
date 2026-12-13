@@ -257,8 +257,19 @@ class FormDataProvider extends ChangeNotifier {
       image = ImageTemporary;
       CroppedFile? croppedFile = await ImageCropper().cropImage(
         sourcePath: result.path,
-        aspectRatioPresets: <CropAspectRatioPreset>[
-          CropAspectRatioPreset.ratio16x9
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Crop Image',
+            aspectRatioPresets: [
+              CropAspectRatioPreset.ratio16x9,
+            ],
+          ),
+          IOSUiSettings(
+            title: 'Crop Image',
+            aspectRatioPresets: [
+              CropAspectRatioPreset.ratio16x9,
+            ],
+          ),
         ],
         maxWidth: 1024,
         maxHeight: 576,

@@ -32,17 +32,22 @@ class _SellPageState extends State<SellPage> {
     final CroppedFile? croppedFile = await ImageCropper().cropImage(
       sourcePath: pickedFile.path,
       aspectRatio: const CropAspectRatio(ratioX: 16, ratioY: 12),
-      aspectRatioPresets: [CropAspectRatioPreset.ratio16x9],
       uiSettings: [
         AndroidUiSettings(
           toolbarTitle: 'Crop Image',
           toolbarColor: Colors.black,
           toolbarWidgetColor: Colors.white,
+          aspectRatioPresets: [
+            CropAspectRatioPreset.ratio16x9,
+          ],
           initAspectRatio: CropAspectRatioPreset.ratio16x9,
           lockAspectRatio: true,
         ),
         IOSUiSettings(
           title: 'Crop Image',
+          aspectRatioPresets: [
+            CropAspectRatioPreset.ratio16x9,
+          ],
           aspectRatioLockEnabled: true,
         ),
       ],
@@ -92,7 +97,7 @@ class _SellPageState extends State<SellPage> {
                           child: Container(
                             width: double.infinity,
                             decoration: BoxDecoration(
-                              border: Border.all(color: Colors.black),
+                              border: Border.all(color: Colors.white38),
                             ),
                             child: imageProv.image != null
                                 ? Image.file(imageProv.image!,
@@ -158,13 +163,13 @@ class _SellPageState extends State<SellPage> {
           floatingLabelBehavior: FloatingLabelBehavior.always,
           labelText: label,
           focusedBorder: const OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.black, width: 1.0),
+            borderSide: BorderSide(color: Color(0xff777777), width: 1.0),
           ),
           enabledBorder: const OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.black, width: 1.0),
+            borderSide: BorderSide(color: Color(0xff777777), width: 1.0),
           ),
           errorBorder: const OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.black, width: 1.0),
+            borderSide: BorderSide(color: Color(0xff777777), width: 1.0),
           ),
         ),
         keyboardType: TextInputType.number,

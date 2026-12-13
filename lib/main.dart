@@ -1,3 +1,4 @@
+import 'package:ticketmaster/theme/input_theme.dart';
 import 'dart:math';
 
 import 'package:firebase_database/firebase_database.dart';
@@ -41,12 +42,48 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (context) => CroppedImageProvider()),
       ],
       child: MaterialApp(
-        title: 'Flutter Demo',
+        title: 'Ticketmaster',
         debugShowCheckedModeBanner: false,
         navigatorObservers: [FlutterSmartDialog.observer],
         builder: FlutterSmartDialog.init(),
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        themeMode: ThemeMode.dark,
+        darkTheme: ThemeData(
+          brightness: Brightness.dark,
+          inputDecorationTheme: darkInputDecorationTheme,
+          textSelectionTheme: darkTextSelectionTheme,
+          textTheme: const TextTheme(bodyLarge: TextStyle(color: Colors.white)),
+          scaffoldBackgroundColor: const Color(0xff111111),
+          colorScheme: const ColorScheme.dark(
+            primary: Color(0xff00e5df),
+            secondary: Color(0xff0054ed),
+            surface: Color(0xff242224),
+          ),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Color(0xff111111),
+            foregroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
+          ),
+          dialogTheme: const DialogThemeData(
+            backgroundColor: Color(0xff242424),
+            surfaceTintColor: Colors.transparent,
+            titleTextStyle: TextStyle(
+                color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600),
+            contentTextStyle: TextStyle(color: Color(0xffdddddd), fontSize: 14),
+          ),
+          cardTheme: const CardThemeData(
+              color: Color(0xff242424), surfaceTintColor: Colors.transparent),
+          popupMenuTheme: const PopupMenuThemeData(
+              color: Color(0xff242424),
+              textStyle: TextStyle(color: Colors.white)),
+          dividerColor: const Color(0xff444444),
+          iconTheme: const IconThemeData(color: Colors.white),
+          listTileTheme: const ListTileThemeData(
+              textColor: Colors.white, iconColor: Color(0xffcccccc)),
+          snackBarTheme: const SnackBarThemeData(
+              backgroundColor: Color(0xff303030),
+              contentTextStyle: TextStyle(color: Colors.white)),
+          bottomSheetTheme:
+              const BottomSheetThemeData(backgroundColor: Color(0xff242224)),
         ),
         home: islogged == null ? SignIn() : HomeNavBar(),
         // home: const SignIn(),

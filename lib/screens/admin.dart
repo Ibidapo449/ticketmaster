@@ -317,7 +317,7 @@ class _AdminPageState extends State<AdminPage> {
                   borderSide: BorderSide.none,
                 ),
                 filled: true,
-                fillColor: Colors.grey[200],
+                fillColor: const Color(0xff111111),
                 contentPadding: const EdgeInsets.symmetric(vertical: 10.0),
               ),
               onChanged: (value) {

@@ -19,7 +19,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage>
     with SingleTickerProviderStateMixin {
   late TabController tabController;
-  int visibleContainerIndex1 = 0;
+  int visibleContainerIndex1 = 1;
   int pastEventsCount = 0; // Default value for past events count
 
   @override
@@ -32,7 +32,8 @@ class _HomePageState extends State<HomePage>
 
   Future<void> _loadVisibleContainerIndex() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedIndex = prefs.getInt('visibleContainerIndex1') ?? 0;
+    if (!mounted) return;
+    final savedIndex = prefs.getInt('visibleContainerIndex1') ?? 1;
     setState(() {
       visibleContainerIndex1 = savedIndex;
     });
@@ -45,6 +46,7 @@ class _HomePageState extends State<HomePage>
 
   Future<void> _loadPastEventsCount() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       pastEventsCount = prefs.getInt('pastEventsCount') ?? 0;
     });
@@ -119,63 +121,40 @@ class _HomePageState extends State<HomePage>
   Widget build(BuildContext context) {
     final eventprovider = context.watch<EventProvider>();
     return Scaffold(
+      backgroundColor: const Color(0xff111111),
       appBar: AppBar(
-        backgroundColor: const Color.fromARGB(255, 11, 11, 11),
-        leading: const Icon(
-          Icons.ac_unit,
-          color: Color.fromARGB(255, 11, 11, 11),
-        ),
+        backgroundColor: const Color(0xff111111),
+        surfaceTintColor: Colors.transparent,
+        automaticallyImplyLeading: false,
+        centerTitle: true,
         title: GestureDetector(
-          onTap: () {
-            switchContainer1();
-          },
-          child: Row(
-            children: [
-              const SizedBox(
-                width: 80,
-              ),
-              const Text(
-                "My Events",
+          onTap: switchContainer1,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Text('My Events',
                 style: TextStyle(
-                    fontSize: 18,
+                    fontSize: 16,
                     color: Colors.white,
-                    fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(
-                width: 8,
-              ),
-              Stack(children: [
-                AnimatedOpacity(
-                  duration: const Duration(milliseconds: 500),
-                  opacity: visibleContainerIndex1 == 0 ? 1.0 : 0.0,
-                  child: Container(
-                    color: const Color(0xff1f262e),
-                  ),
-                ),
-                AnimatedOpacity(
-                  duration: const Duration(milliseconds: 500),
-                  opacity: visibleContainerIndex1 == 1 ? 1.0 : 0.0,
-                  child: myContainer(
-                    image: 'assets/images/usa-icon.png',
-                  ),
-                ),
-                AnimatedOpacity(
-                  duration: const Duration(milliseconds: 500),
-                  opacity: visibleContainerIndex1 == 2 ? 1.0 : 0.0,
-                  child: myContainer(
-                    image: 'assets/images/Ellipse 2.png',
-                  ),
-                ),
-                AnimatedOpacity(
-                  duration: const Duration(milliseconds: 500),
-                  opacity: visibleContainerIndex1 == 3 ? 1.0 : 0.0,
-                  child: myContainer(
-                    image: 'assets/images/Ellipse 3.png',
-                  ),
-                ),
-              ]),
+                    fontWeight: FontWeight.w600)),
+            if (visibleContainerIndex1 != 0) ...[
+              const SizedBox(width: 8),
+              Container(
+                  width: 23,
+                  height: 23,
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white54)),
+                  child: ClipOval(
+                      child: Image.asset(
+                          [
+                            'assets/images/usa-icon.png',
+                            'assets/images/usa-icon.png',
+                            'assets/images/Ellipse 2.png',
+                            'assets/images/Ellipse 3.png'
+                          ][visibleContainerIndex1.clamp(0, 3)],
+                          fit: BoxFit.cover))),
             ],
-          ),
+          ]),
         ),
         actions: [
           GestureDetector(
@@ -231,13 +210,19 @@ class _HomePageState extends State<HomePage>
             Container(
                 width: MediaQuery.of(context).size.height,
                 decoration: const BoxDecoration(
-                  color: Colors.black,
+                  color: Color(0xff111111),
                 ),
                 child: Column(
                   children: [
                     TabBar(
-                        unselectedLabelColor: Colors.white54,
+                        dividerColor: Colors.transparent,
+                        labelColor: Colors.white,
+                        unselectedLabelColor: Colors.white60,
+                        labelPadding: EdgeInsets.zero,
+                        unselectedLabelStyle: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w400),
                         labelStyle: const TextStyle(
+                          fontSize: 12,
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
@@ -246,13 +231,13 @@ class _HomePageState extends State<HomePage>
                         indicatorWeight: 3,
                         controller: tabController,
                         tabs: [
-                          Tab(text: "UPCOMING(${eventprovider.datalength})"),
+                          Tab(text: "UPCOMING (${eventprovider.datalength})"),
                           GestureDetector(
-                            onTap: () {
+                            onLongPress: () {
                               _showEditPastEventsDialog();
                             },
                             child: Tab(
-                              text: "PAST($pastEventsCount)",
+                              text: "PAST ($pastEventsCount)",
                             ),
                           )
                         ])

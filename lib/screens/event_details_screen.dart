@@ -321,7 +321,7 @@ class _EventDetailsState extends State<EventDetails> {
           // Loading overlay during authentication
           if (_isAuthenticating)
             Container(
-              color: Colors.white.withOpacity(0.8),
+              color: const Color(0xff242424).withOpacity(0.8),
               child: Center(
                 child: CircularProgressIndicator.adaptive(
                     backgroundColor: colorProv.currentColor),
@@ -392,7 +392,7 @@ class _EventDetailsState extends State<EventDetails> {
                 ? colorProv.isPrimary
                     ? const Color(0xff0361cb)
                     : colorProv.currentColor
-                : const Color(0xfff0eef1),
+                : const Color(0xff242424),
           ),
           alignment: Alignment.center,
           child: Text(label,

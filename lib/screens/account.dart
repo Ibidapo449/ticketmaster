@@ -1,633 +1,342 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ticketmaster/features/discovery/discovery_data.dart';
+import 'package:ticketmaster/features/discovery/discovery_page.dart';
 import 'package:ticketmaster/screens/admin.dart';
+import 'package:ticketmaster/screens/login_screen.dart';
 import 'package:ticketmaster/screens/ticket_transfer_page.dart';
 
-import '../providers/event_providers.dart';
-
 class Account extends StatefulWidget {
-  const Account({super.key});
+  final DiscoveryController? discovery;
+  const Account({super.key, this.discovery});
 
   @override
   State<Account> createState() => _AccountState();
 }
 
 class _AccountState extends State<Account> {
-  int visibleContainerIndex = 0;
-
-  void switchContainer() {
-    setState(() {
-      visibleContainerIndex = (visibleContainerIndex + 1) % 3;
-    });
-  }
-
-  int visibleContainerIndex1 = 0;
-
-  void switchContainer1() {
-    setState(() {
-      visibleContainerIndex1 = (visibleContainerIndex1 + 1) % 3;
-    });
-  }
-
-  bool isSwitched = false;
-  bool isSwitched2 = false;
-
-  String _displayText = 'Yosirissantos20@gmail.com';
-  String _displayText1 = 'Yosiris';
-
-  bool _isEditing = false;
-  bool _isEditing1 = false;
-
-  final TextEditingController _textEditingController = TextEditingController();
-  final TextEditingController _textEditingController1 = TextEditingController();
+  String _name = 'Yosiris';
+  String _email = 'Yosirissantos20@gmail.com';
+  bool _locationContent = false;
+  bool _notifications = false;
 
   @override
   void initState() {
     super.initState();
-    _loadSavedText();
-    getSwitch();
+    _load();
   }
 
-  _loadSavedText() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
-      _displayText = prefs.getString('saved_text') ?? _displayText;
-      _displayText1 = prefs.getString('saved_text1') ?? _displayText1;
+      _name = prefs.getString('saved_text1') ?? _name;
+      _email = prefs.getString('saved_text') ?? _email;
+      _locationContent = prefs.getBool('account.locationContent') ?? false;
+      _notifications = prefs.getBool('account.notifications') ?? false;
     });
   }
 
-  _saveText(String newText, String key) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    prefs.setString(key, newText);
+  String get _initials {
+    final words =
+        _name.trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
+    if (words.isEmpty) return '?';
+    return (words.first.characters.first +
+            (words.length > 1 ? words.last.characters.first : ''))
+        .toUpperCase();
+  }
+
+  Future<void> _preference(String key, bool value) async {
+    setState(() {
+      if (key == 'account.locationContent') {
+        _locationContent = value;
+      } else {
+        _notifications = value;
+      }
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(key, value);
+    if (mounted && value) {
+      _info(
+          key == 'account.locationContent'
+              ? 'Location Content'
+              : 'Notifications',
+          'Your preference is saved. Device permission and ${key == 'account.locationContent' ? 'automatic location' : 'push notification'} services are not connected yet.');
+    }
+  }
+
+  void _info(String title, String message) => showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+            title: Text(title),
+            content: Text(message),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Close'))
+            ]),
+      );
+
+  Future<void> _editDetails() async {
+    final name = TextEditingController(text: _name);
+    final email = TextEditingController(text: _email);
+    final form = GlobalKey<FormState>();
+    final saved = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+              title: const Text('Edit Details'),
+              content: Form(
+                  key: form,
+                  child: SingleChildScrollView(
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    TextFormField(
+                        controller: name,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(labelText: 'Name'),
+                        validator: (value) =>
+                            value == null || value.trim().isEmpty
+                                ? 'Enter your name'
+                                : null),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                        controller: email,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(labelText: 'Email'),
+                        validator: (value) => value == null ||
+                                !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                                    .hasMatch(value.trim())
+                            ? 'Enter a valid email'
+                            : null),
+                  ]))),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: const Text('Cancel')),
+                TextButton(
+                    onPressed: () {
+                      if (form.currentState!.validate()) {
+                        Navigator.pop(context, true);
+                      }
+                    },
+                    child: const Text('Save'))
+              ],
+            ));
+    if (saved == true) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('saved_text1', name.text.trim());
+      await prefs.setString('saved_text', email.text.trim());
+      if (mounted) {
+        setState(() {
+          _name = name.text.trim();
+          _email = email.text.trim();
+        });
+      }
+    }
+    // Let the dialog's closing animation release the fields before disposal.
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    name.dispose();
+    email.dispose();
+  }
+
+  Future<void> _admin() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted &&
+        prefs.getString('accessAccount') == 'caleboruta.co@gmail.com') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => AdminPage()));
+    }
+  }
+
+  Future<void> _signOut() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('accessAccount');
+    await prefs.remove('accesstime');
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => SignIn()), (_) => false);
+  }
+
+  void _favorites() {
+    final controller = widget.discovery;
+    if (controller == null) return;
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => Scaffold(
+                  appBar: AppBar(title: const Text('Favorites')),
+                  body: WatchlistPage(
+                      controller: controller, initialFavorites: true),
+                )));
+  }
+
+  void _location() {
+    final controller = widget.discovery;
+    if (controller == null) return;
+    showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: const Color(0xff242424),
+        builder: (_) => LocationSheet(controller: controller));
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        iconTheme: IconThemeData(color: Theme.of(context).primaryColorDark),
-        elevation: 0,
-        backgroundColor: const Color(0xff1e252d),
-        title: const Center(
-          child: Text('My Account',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500)),
-        ),
-      ),
-      body: Column(
-        children: [
-          Container(
-            color: const Color(0xff1e252d),
-            height: 90,
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: const Color(0xff111111),
+        body: SafeArea(
+            bottom: false,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
               children: [
                 GestureDetector(
-                  onLongPress: () {
-                    setState(() {
-                      _isEditing1 = true;
-                      _textEditingController1.text = _displayText1;
-                    });
-                  },
-                  child: _isEditing1
-                      ? TextField(
-                          controller: _textEditingController1,
-                          style: const TextStyle(color: Colors.white),
-                          onSubmitted: (newText) {
-                            if (newText.isNotEmpty) {
-                              _saveText(newText, 'saved_text1');
-                              setState(() {
-                                _displayText1 = newText;
-                                _isEditing1 = false;
-                              });
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Name cannot be empty'),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
-                            }
-                          },
-                        )
-                      : Text(
-                          _displayText1,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 22),
-                        ),
-                ),
-                const SizedBox(
-                  height: 5,
-                ),
-                GestureDetector(
-                  onLongPress: () {
-                    setState(() {
-                      _isEditing = true;
-                      _textEditingController.text = _displayText;
-                    });
-                  },
-                  child: _isEditing
-                      ? TextField(
-                          style: const TextStyle(color: Colors.white),
-                          controller: _textEditingController,
-                          onSubmitted: (newText) {
-                            if (newText.isNotEmpty) {
-                              _saveText(newText, 'saved_text');
-                              setState(() {
-                                _displayText = newText;
-                                _isEditing = false;
-                              });
-                            } else {
-                              ScaffoldMessenger.of(context)
-                                  .showSnackBar(const SnackBar(
-                                content: Text('email cannot be empty'),
-                                backgroundColor: Colors.red,
-                              ));
-                            }
-                          },
-                        )
-                      : Text(
-                          _displayText,
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 16),
-                        ),
-                )
-              ],
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13.0),
-              child: ListView(
-                scrollDirection: Axis.vertical,
-                shrinkWrap: true,
-                children: [
-                  const SizedBox(
-                    height: 30,
-                  ),
-                  const Text('Notifications',
-                      style: TextStyle(
-                          color: Color(0xff1e252d),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 20)),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 10, top: 15),
-                    child: Column(
-                      children: [
-                        accountRow(
-                            image: 'assets/images/message-email.png',
-                            text: "My Notifications"),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        switchRow2(
-                            image: 'assets/images/notification.png',
-                            text: "Receive Notifications?"),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 35,
-                  ),
-                  const Text('Location Settings',
-                      style: TextStyle(
-                          color: Color(0xff1e252d),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 20)),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 10, top: 20),
-                    child: Column(
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            switchContainer1();
-                          },
-                          child: Stack(children: [
-                            AnimatedOpacity(
-                              duration: const Duration(milliseconds: 500),
-                              opacity: visibleContainerIndex1 == 0 ? 1.0 : 0.0,
-                              child: locationSettingsRow(
-                                  image: 'assets/images/location-2.png',
-                                  text: "My Location",
-                                  textt: "All of USA"),
-                            ),
-                            AnimatedOpacity(
-                              duration: const Duration(milliseconds: 500),
-                              opacity: visibleContainerIndex1 == 1 ? 1.0 : 0.0,
-                              child: locationSettingsRow(
-                                  image: 'assets/images/location-2.png',
-                                  text: "My Location",
-                                  textt: "All of Uk"),
-                            ),
-                            AnimatedOpacity(
-                              duration: const Duration(milliseconds: 500),
-                              opacity: visibleContainerIndex1 == 2 ? 1.0 : 0.0,
-                              child: locationSettingsRow(
-                                  image: 'assets/images/location-2.png',
-                                  text: "My Location",
-                                  textt: "All of Canada"),
-                            ),
-                          ]),
-                        ),
-                        const SizedBox(
-                          height: 15,
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            switchContainer();
-                          },
-                          child: Stack(children: [
-                            AnimatedOpacity(
-                              duration: const Duration(milliseconds: 500),
-                              opacity: visibleContainerIndex == 0 ? 1.0 : 0.0,
-                              child: locationSettingsRow(
-                                  image: 'assets/images/usa-icon.png',
-                                  text: "My Country",
-                                  textt: "United States"),
-                            ),
-                            AnimatedOpacity(
-                              duration: const Duration(milliseconds: 500),
-                              opacity: visibleContainerIndex == 1 ? 1.0 : 0.0,
-                              child: locationSettingsRow(
-                                  image: 'assets/images/Ellipse 2.png',
-                                  text: "My Country",
-                                  textt: "United Kingdom"),
-                            ),
-                            AnimatedOpacity(
-                              duration: const Duration(milliseconds: 500),
-                              opacity: visibleContainerIndex == 2 ? 1.0 : 0.0,
-                              child: locationSettingsRow(
-                                  image: 'assets/images/Ellipse 3.png',
-                                  text: "My Country",
-                                  textt: "Canada"),
-                            ),
-                          ]),
-                        ),
-                        const SizedBox(
-                          height: 15,
-                        ),
-                        switchRow(
-                            image: 'assets/images/location.png',
-                            text: "Location Based Content"),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 40,
-                  ),
-                  const Text('Preferences',
-                      style: TextStyle(
-                          color: Color(0xff1e252d),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 20)),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 10, top: 20),
-                    child: Column(
-                      children: [
-                        accountRow(
-                            image: 'assets/images/heart.png',
-                            text: "My Favorites"),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(MaterialPageRoute(
-                              builder: (context) => const TransferTicketPage(),
-                            ));
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  SvgPicture.asset(
-                                    'assets/images/Vector 1.svg',
-                                    height: 22,
-                                    width: 22,
-                                  ),
-                                  const SizedBox(
-                                    width: 10,
-                                  ),
-                                  const Text(
-                                    "Saved Payment Methods",
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.w400,
-                                        color: Color(0xff1e252d),
-                                        fontSize: 18),
-                                  )
-                                ],
-                              ),
-                              const Icon(
-                                Icons.keyboard_arrow_right,
-                                color: Colors.grey,
-                                size: 35,
-                              )
-                            ],
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        accountRow(
-                            image: 'assets/images/change-app.png',
-                            text: "Change App Icon"),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 40,
-                  ),
-                  const Text('Help & Guidance',
-                      style: TextStyle(
-                          color: Color(0xff1e252d),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 20)),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 10, top: 20),
-                    child: Column(
-                      children: [
-                        accountRow(
-                            image: 'assets/images/help.png',
-                            text: "Need Help?"),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        accountRow(
-                            image: 'assets/images/pencil.png',
-                            text: "Give Us Feedback"),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        accountRow(
-                            image: 'assets/images/legal.png', text: "Legal"),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 50,
-                  ),
-                  Row(
-                    children: [
+                    onLongPress: _admin,
+                    onTap: _editDetails,
+                    child: Row(children: [
                       Container(
-                        width: 25,
-                        height: 25,
-                        decoration: const BoxDecoration(
-                          image: DecorationImage(
-                              image: AssetImage('assets/images/sign-out.png'),
-                              fit: BoxFit.cover),
-                        ),
-                      ),
-                      const SizedBox(
-                        width: 10,
-                      ),
-                      const Text(
-                        'Sign out',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w400,
-                            color: Colors.red,
-                            fontSize: 18),
-                      )
-                    ],
-                  ),
-                  const SizedBox(
-                    height: 30,
-                  ),
+                          width: 56,
+                          height: 56,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                  color: const Color(0xff3975e8), width: 3)),
+                          child: Text(_initials,
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.bold))),
+                      const SizedBox(width: 15),
+                      Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                            Text(_name,
+                                style: const TextStyle(
+                                    fontSize: 21,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white)),
+                            const SizedBox(height: 2),
+                            Text(_email,
+                                style: const TextStyle(
+                                    fontSize: 15, color: Color(0xffc3c3c3))),
+                          ])),
+                    ])),
+                const SizedBox(height: 26),
+                _group('Personalization', [
+                  _row('My Inbox', Icons.mail_outline,
+                      () => _info('My Inbox', 'You have no messages.')),
+                  _row('Favorites', Icons.favorite_border, _favorites),
+                  _row('Location', Icons.location_on_outlined, _location),
+                ]),
+                _group('Permissions', [
+                  _toggle('Location Content', Icons.near_me, _locationContent,
+                      (value) => _preference('account.locationContent', value)),
+                  _toggle(
+                      'Notifications',
+                      Icons.notifications_none,
+                      _notifications,
+                      (value) => _preference('account.notifications', value)),
+                ]),
+                _group('Account', [
+                  _row('Edit Details', Icons.manage_accounts_outlined,
+                      _editDetails),
+                  _row(
+                      'Security',
+                      Icons.verified_user_outlined,
+                      () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const TransferTicketPage()))),
+                  _row(
+                      'Saved Payment Methods',
+                      Icons.payments_outlined,
+                      () => _info('Saved Payment Methods',
+                          'No payment methods are saved. Payment management is not available in this app yet.')),
+                ]),
+                _group('Help & Guidance', [
+                  _row(
+                      'Need Help?',
+                      Icons.help_outline,
+                      () => _info('Need Help?',
+                          'Find your events in My Tickets, then select an event to view its tickets or transfer options.')),
+                  _row(
+                      'Give Us Feedback',
+                      Icons.forum_outlined,
+                      () => _info('Give Us Feedback',
+                          'Feedback submission is not available in this app yet.')),
+                  _row(
+                      'Privacy',
+                      Icons.visibility_outlined,
+                      () => _info('Privacy',
+                          'A privacy policy has not been configured for this app yet.')),
+                  _row(
+                      'Legal',
+                      Icons.description_outlined,
+                      () => _info('Legal',
+                          'Legal information has not been configured for this app yet.')),
+                ]),
+                _row('Sign Out', Icons.logout, _signOut),
+              ],
+            )),
+      );
+
+  Widget _group(String title, List<Widget> rows) => Padding(
+        padding: const EdgeInsets.only(bottom: 25),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white)),
+          const SizedBox(height: 13),
+          for (int i = 0; i < rows.length; i++) ...[
+            rows[i],
+            if (i != rows.length - 1)
+              const Divider(height: 1, thickness: 1, color: Color(0xff111111)),
+          ],
+        ]),
+      );
+
+  Widget _row(String label, IconData icon, VoidCallback onTap) => Material(
+        color: const Color(0xff242424),
+        child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              child: Row(
+                children: [
+                  Icon(icon, color: const Color(0xffeeeeee), size: 19),
+                  const SizedBox(width: 13),
+                  Expanded(
+                      child: Text(label,
+                          style: const TextStyle(
+                              fontSize: 15, color: Color(0xffeeeeee)))),
+                  const Icon(Icons.chevron_right,
+                      color: Color(0xffdddddd), size: 22)
                 ],
               ),
-            ),
-          )
-        ],
-      ),
-    );
-  }
+            )),
+      );
 
-  Row switchRow({required String image, required String text}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 25,
-              height: 25,
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                    image: AssetImage(
-                      image,
-                    ),
-                    fit: BoxFit.cover),
-              ),
-            ),
-            const SizedBox(
-              width: 10,
-            ),
-            Text(
-              text,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w400,
-                  color: Color(0xff1e252d),
-                  fontSize: 18),
-            )
-          ],
-        ),
-        CupertinoSwitch(
-          value: isSwitched,
-          onChanged: (value) {
-            setState(() {
-              isSwitched = value;
-            });
-          },
-          activeColor: Colors.blue,
-        ),
-      ],
-    );
-  }
-
-  Row switchRow2({required String image, required String text}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 25,
-              height: 25,
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                    image: AssetImage(
-                      image,
-                    ),
-                    fit: BoxFit.cover),
-              ),
-            ),
-            const SizedBox(
-              width: 10,
-            ),
-            Text(
-              text,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w400,
-                  color: Color(0xff1e252d),
-                  fontSize: 18),
-            )
-          ],
-        ),
-        CupertinoSwitch(
-          value: context.watch<EventProvider>().isSwitched2,
-          onChanged: (value) {
-            // setState(() {
-            //   isSwitched2 = value;
-            // });
-            // bool isSwitched = !isSwitched2;
-
-            changeSwitch(value);
-          },
-          activeColor: Colors.blue,
-        ),
-      ],
-    );
-  }
-
-  void changeSwitch(value) async {
-    bool switchVal = true;
-
-    final pref = await SharedPreferences.getInstance();
-    pref.setBool('LazyLoad', value);
-    switchVal = pref.getBool('LazyLoad') ?? true;
-    context.read<EventProvider>().getSwitch();
-    setState(() {
-      isSwitched2 = switchVal;
-    });
-  }
-
-  void getSwitch() async {
-    bool switchVal = true;
-
-    final pref = await SharedPreferences.getInstance();
-
-    switchVal = pref.getBool('LazyLoad') ?? true;
-    print(switchVal);
-    setState(() {
-      isSwitched2 = switchVal;
-    });
-  }
-
-  Row locationSettingsRow(
-      {required String image, required String text, required String textt}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 25,
-              height: 25,
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                    image: AssetImage(
-                      image,
-                    ),
-                    fit: BoxFit.cover),
-              ),
-            ),
-            const SizedBox(
-              width: 10,
-            ),
-            Text(
-              text,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w400,
-                  color: Color(0xff1e252d),
-                  fontSize: 18),
-            )
-          ],
-        ),
-        Row(
-          children: [
-            Text(
-              textt,
-              style: const TextStyle(
-                color: Colors.blue,
-              ),
-            ),
-            const SizedBox(
-              width: 5,
-            ),
-            Container(
-              width: 20,
-              height: 20,
-              decoration: const BoxDecoration(
-                image: DecorationImage(
-                    image: AssetImage(
-                      'assets/images/Group 3.png',
-                    ),
-                    fit: BoxFit.cover),
-              ),
-            ),
-          ],
-        )
-      ],
-    );
-  }
-
-  Row accountRow({required String image, required String text}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 25,
-              height: 25,
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                    image: AssetImage(
-                      image,
-                    ),
-                    fit: BoxFit.cover),
-              ),
-            ),
-            const SizedBox(
-              width: 10,
-            ),
-            Text(
-              text,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w400,
-                  color: Color(0xff1e252d),
-                  fontSize: 18),
-            )
-          ],
-        ),
-        InkWell(
-          onTap: () async {
-            final pref = await SharedPreferences.getInstance();
-            final email = pref.getString('accessAccount');
-            if (email == 'caleboruta.co@gmail.com') {
-              if (mounted) {
-                Navigator.of(context).push(MaterialPageRoute(
-                  builder: (context) => AdminPage(),
-                ));
-              }
-            }
-          },
-          child: const Icon(
-            Icons.keyboard_arrow_right,
-            color: Colors.grey,
-            size: 35,
-          ),
-        )
-      ],
-    );
-  }
+  Widget _toggle(String label, IconData icon, bool value,
+          ValueChanged<bool> onChanged) =>
+      Material(
+        color: const Color(0xff242424),
+        child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Row(children: [
+              Icon(icon, color: const Color(0xffeeeeee), size: 19),
+              const SizedBox(width: 13),
+              Expanded(
+                  child: Text(label,
+                      style: const TextStyle(
+                          fontSize: 15, color: Color(0xffeeeeee)))),
+              Semantics(
+                  label: label,
+                  child: CupertinoSwitch(
+                      value: value,
+                      onChanged: onChanged,
+                      activeTrackColor: const Color(0xff3975e8),
+                      inactiveTrackColor: const Color(0xff606060))),
+            ])),
+      );
 }

@@ -1,3 +1,4 @@
+import 'package:ticketmaster/theme/transfer_light_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -67,7 +68,8 @@ class _AuthenticationBottomSheetState extends State<AuthenticationBottomSheet> {
     showDialog(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
+        return TransferLightTheme(
+            child: AlertDialog(
           title: const Text('Edit Phone Number'),
           content: TextField(
             controller: phoneController,
@@ -103,7 +105,7 @@ class _AuthenticationBottomSheetState extends State<AuthenticationBottomSheet> {
               child: const Text('Save'),
             ),
           ],
-        );
+        ));
       },
     );
   }
@@ -154,7 +156,8 @@ class _AuthenticationBottomSheetState extends State<AuthenticationBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final colorProv = context.watch<ColorProvider>();
-    return GestureDetector(
+    return TransferLightTheme(
+        child: GestureDetector(
       onTap: () {
         // Dismiss keyboard when tapping anywhere
         FocusScope.of(context).unfocus();
@@ -162,7 +165,7 @@ class _AuthenticationBottomSheetState extends State<AuthenticationBottomSheet> {
       child: Container(
         height: MediaQuery.of(context).size.height * 0.9,
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: Color(0xffffffff),
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(20),
             topRight: Radius.circular(20),
@@ -240,7 +243,7 @@ class _AuthenticationBottomSheetState extends State<AuthenticationBottomSheet> {
                           child: Container(
                             width: double.infinity,
                             decoration: const BoxDecoration(
-                              color: Colors.white,
+                              color: Color(0xffffffff),
                               borderRadius: BorderRadius.only(
                                 topLeft: Radius.circular(20),
                                 topRight: Radius.circular(20),
@@ -256,7 +259,7 @@ class _AuthenticationBottomSheetState extends State<AuthenticationBottomSheet> {
                                     style: TextStyle(
                                       fontSize: 22,
                                       fontWeight: FontWeight.w600,
-                                      color: Colors.black,
+                                      color: Colors.black87,
                                     ),
                                   ),
                                   const SizedBox(height: 12),
@@ -266,7 +269,7 @@ class _AuthenticationBottomSheetState extends State<AuthenticationBottomSheet> {
                                       text: TextSpan(
                                         style: const TextStyle(
                                           fontSize: 14,
-                                          color: Colors.black,
+                                          color: Colors.black87,
                                           height: 1.4,
                                         ),
                                         children: [
@@ -343,7 +346,7 @@ class _AuthenticationBottomSheetState extends State<AuthenticationBottomSheet> {
                                     'It may take a minute to receive your code.',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Colors.black,
+                                      color: Colors.black87,
                                     ),
                                   ),
 
@@ -404,6 +407,6 @@ class _AuthenticationBottomSheetState extends State<AuthenticationBottomSheet> {
           ],
         ),
       ),
-    );
+    ));
   }
 }

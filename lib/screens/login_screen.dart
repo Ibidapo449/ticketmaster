@@ -30,9 +30,9 @@ class SignIn extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             colors: [
-              Color(0xffE9EAF7),
-              Color(0xffF4EEF2),
-              Color(0xffEBEBF2),
+              Color(0xff242424),
+              Color(0xff242424),
+              Color(0xff242424),
             ],
           ),
         ),
@@ -44,7 +44,7 @@ class SignIn extends StatelessWidget {
                 "Hello, Chairman.",
                 textAlign: TextAlign.center,
                 style:
-                    TextStyle(fontSize: 18, color: Colors.black, height: 1.2),
+                    TextStyle(fontSize: 18, color: Colors.white, height: 1.2),
               ),
               SizedBox(height: size.height * 0.04),
               // for username and password
@@ -148,7 +148,7 @@ class SignIn extends StatelessWidget {
               horizontal: 20,
               vertical: 22,
             ),
-            fillColor: Colors.white,
+            fillColor: const Color(0xff111111),
             filled: true,
             border: OutlineInputBorder(
               borderSide: BorderSide.none,
@@ -156,7 +156,7 @@ class SignIn extends StatelessWidget {
             ),
             hintText: hint,
             hintStyle: const TextStyle(
-              color: Colors.black45,
+              color: Colors.white60,
               fontSize: 17,
             ),
             suffixIcon: Icon(

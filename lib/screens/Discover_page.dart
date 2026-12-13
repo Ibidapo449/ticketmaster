@@ -38,7 +38,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xff111111),
         appBar: AppBar(
           backgroundColor: Colors.black,
           leading: const Icon(
@@ -288,7 +288,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
                 child: Container(
                   height: 50,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Color(0xff242424),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Row(
@@ -551,7 +551,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
                         child: Text(
                           'POPULAR NEAR YOU',
                           style: TextStyle(
-                              color: Colors.black,
+                              color: Colors.white,
                               fontSize: 23,
                               fontWeight: FontWeight.bold),
                         )),
@@ -564,7 +564,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
                         Text(
                           'Concerts',
                           style: TextStyle(
-                              color: Colors.black,
+                              color: Colors.white,
                               fontWeight: FontWeight.w700,
                               fontSize: 15),
                         ),
@@ -620,7 +620,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
                         Text(
                           'Sports',
                           style: TextStyle(
-                              color: Colors.black,
+                              color: Colors.white,
                               fontWeight: FontWeight.w700,
                               fontSize: 15),
                         ),
@@ -673,7 +673,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
                         Text(
                           'Arts, Theater & Comedy',
                           style: TextStyle(
-                              color: Colors.black,
+                              color: Colors.white,
                               fontWeight: FontWeight.w700,
                               fontSize: 15),
                         ),
@@ -728,7 +728,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
                         Text(
                           'Family',
                           style: TextStyle(
-                              color: Colors.black,
+                              color: Colors.white,
                               fontWeight: FontWeight.w700,
                               fontSize: 15),
                         ),
@@ -812,7 +812,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
               Text(
                 subText,
                 style: const TextStyle(
-                    color: Colors.black,
+                    color: Colors.white,
                     fontWeight: FontWeight.w700,
                     fontSize: 20),
               ),

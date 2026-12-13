@@ -1,3 +1,6 @@
+import 'package:ticketmaster/screens/widgets/event_heading_visibility.dart';
+import 'dart:ui';
+import 'package:ticketmaster/screens/widgets/my_event_card.dart';
 // ignore_for_file: unused_local_variable, prefer_interpolation_to_compose_strings
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -29,7 +32,10 @@ class _UpcomingState extends State<Upcoming> {
 
   int dataIndex = 0;
 
-  Widget listItem({required List<QueryDocumentSnapshot> tickets, index}) {
+  Widget listItem(
+      {required List<QueryDocumentSnapshot> tickets,
+      index,
+      bool featured = false}) {
     final data = tickets[index].data() as Map<String, dynamic>;
 
     return GestureDetector(
@@ -75,123 +81,30 @@ class _UpcomingState extends State<Upcoming> {
           },
         ).show();
       },
-      onTap: () {
-        Navigator.of(context).push(MaterialPageRoute(
-            builder: (context) => EventDetailaScreenWithTabbar(
-                artistName: data['artistName'] ?? '',
-                eventName: data['eventName'] ?? '',
-                section: data['section'] ?? '',
-                row: data['row'] ?? '',
-                seat: data['seat'] ?? '',
-                date: data['date'] ?? '',
-                location: data['location'] ?? '',
-                address: data['address'] ?? '',
-                time: data['time'] ?? '',
-                image: data['image'] ?? '',
-                ticketType: data['ticketType'] ?? '',
-                level: data['level'] ?? '',
-                number_of_ticket: data['numberOfTicket'] ?? 1)));
-      },
-      child: _buildEventCard(tickets, index),
+      onTap: () => openTicket(data),
+      child: MyEventCard(
+          data: data,
+          featured: featured,
+          onViewTickets: () => openTicket(data)),
     );
   }
 
-  Widget _buildEventCard(List<QueryDocumentSnapshot> tickets, int index) {
-    final ticket = tickets[index];
-    const panelColor = Color(0xFF232323);
-    final eventTitle = ticket['eventName'] == ''
-        ? ticket['artistName'].toString().toUpperCase()
-        : ticket['eventName'].toString().toUpperCase();
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(14, 10, 14, 18),
-      child: ClipRRect(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                AspectRatio(
-                  aspectRatio: 1.64,
-                  child: Image.network(
-                    ticket['image'],
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: Colors.grey.shade300,
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.image_not_supported_outlined,
-                          color: Colors.black45,
-                          size: 36,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                Positioned(
-                  left: 0,
-                  bottom: 0,
-                  child: Container(
-                    color: panelColor,
-                    padding: const EdgeInsets.fromLTRB(14, 12, 18, 12),
-                    child: Text(
-                      '${ticket['date'].toString().toUpperCase()} • ${ticket['time']}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: 0.7,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Container(
-              width: double.infinity,
-              color: panelColor,
-              padding: const EdgeInsets.fromLTRB(14, 18, 14, 22),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    eventTitle,
-                    style: const TextStyle(
-                      fontSize: 31,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      height: 1.12,
-                    ),
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 14),
-                  Container(
-                    height: 4,
-                    width: 220,
-                    color: const Color(0xFF776449),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    ticket['location'],
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white.withValues(alpha: 0.92),
-                      height: 1.35,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  void openTicket(Map<String, dynamic> data) {
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (context) => EventDetailaScreenWithTabbar(
+            artistName: data['artistName'] ?? '',
+            eventName: data['eventName'] ?? '',
+            section: data['section'] ?? '',
+            row: data['row'] ?? '',
+            seat: data['seat'] ?? '',
+            date: data['date'] ?? '',
+            location: data['location'] ?? '',
+            address: data['address'] ?? '',
+            time: data['time'] ?? '',
+            image: data['image'] ?? '',
+            ticketType: data['ticketType'] ?? '',
+            level: data['level'] ?? '',
+            number_of_ticket: data['numberOfTicket'] ?? 1)));
   }
 
   @override
@@ -199,22 +112,23 @@ class _UpcomingState extends State<Upcoming> {
     final eventprovider = context.watch<EventProvider>();
     dataIndex = 0;
     return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: myEventsBackground,
         body: StreamBuilder(
           stream: getmessages(eventprovider.token),
           builder: (context, snapshot) {
             if (snapshot.hasError) {
-              return Text('Error${snapshot.error}');
+              return const Center(
+                  child: Text('Unable to load your events. Please try again.'));
             }
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(
                 child: CircularProgressIndicator(),
               );
             }
-            if (!eventprovider.loaded) {
+            final count = snapshot.data?.docs.length ?? 0;
+            if (eventprovider.datalength != count) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                eventprovider.getlength1(snapshot.data?.docs.length ?? 0);
-                eventprovider.updateLoaded(true);
+                if (mounted) eventprovider.getlength1(count);
               });
             }
             if (snapshot.data?.docs.isEmpty ?? true) {
@@ -224,26 +138,133 @@ class _UpcomingState extends State<Upcoming> {
                   height: MediaQuery.of(context).size.height * 0.3,
                   width: MediaQuery.of(context).size.width,
                   decoration: BoxDecoration(
-                      border: Border.all(color: Colors.black54),
+                      border: Border.all(color: Colors.white24),
                       borderRadius: BorderRadius.circular(10)),
                   child: const Center(child: Text("No event added yet !")),
                   // child: const Center(child: Text('Empty List')),
                 ),
               );
             } else {
-              return ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shrinkWrap: true,
-                itemCount: snapshot.data!.docs.length,
-                itemBuilder: (context, index) {
-                  final sortedDocs = snapshot.data!.docs.toList()
-                    ..sort((a, b) => a['artistName']
-                        .toString()
-                        .toLowerCase()
-                        .compareTo(b['artistName'].toString().toLowerCase()));
-
-                  return listItem(tickets: sortedDocs, index: index);
-                },
+              final sortedDocs = snapshot.data!.docs.toList()
+                ..sort((a, b) {
+                  final first = ticketEventDate(
+                      (a.data() as Map<String, dynamic>)['date']?.toString() ??
+                          '');
+                  final second = ticketEventDate(
+                      (b.data() as Map<String, dynamic>)['date']?.toString() ??
+                          '');
+                  if (first == null) {
+                    return second == null ? a.id.compareTo(b.id) : 1;
+                  }
+                  if (second == null) return -1;
+                  final today = DateTime.now();
+                  final cutoff = DateTime(today.year, today.month, today.day);
+                  if (first.isBefore(cutoff) != second.isBefore(cutoff)) {
+                    return first.isBefore(cutoff) ? 1 : -1;
+                  }
+                  return first.compareTo(second);
+                });
+              final next = sortedDocs.first.data() as Map<String, dynamic>;
+              final countdown = nextEventLabel(next['date']?.toString() ?? '');
+              return ListView(
+                padding: const EdgeInsets.only(bottom: 22),
+                children: [
+                  EventHeadingVisibility(
+                      compactChild: Padding(
+                        padding: const EdgeInsets.fromLTRB(15, 8, 15, 20),
+                        child: listItem(tickets: sortedDocs, index: 0),
+                      ),
+                      child: ClipRect(
+                          child: Stack(children: [
+                        Positioned.fill(
+                            child: ImageFiltered(
+                                imageFilter:
+                                    ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                                child: MyEventImage(
+                                    url: next['image']?.toString() ?? ''))),
+                        Positioned.fill(
+                            child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                              Colors.black.withValues(alpha: .55),
+                              myEventsBackground
+                            ])))),
+                        Padding(
+                            padding: const EdgeInsets.fromLTRB(15, 14, 15, 16),
+                            child: Column(children: [
+                              Row(children: [
+                                Expanded(
+                                    child: Text.rich(
+                                        TextSpan(
+                                            children: countdown == 'Today'
+                                                ? [
+                                                    const TextSpan(
+                                                        text:
+                                                            'Enjoy Your Event',
+                                                        style: TextStyle(
+                                                            fontSize: 18,
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w600)),
+                                                  ]
+                                                : [
+                                                    const TextSpan(
+                                                        text: 'Next Event:  '),
+                                                    TextSpan(
+                                                        text: countdown,
+                                                        style: const TextStyle(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w700))
+                                                  ]),
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 15))),
+                                IconButton(
+                                    tooltip: 'Event date',
+                                    onPressed: () => showDialog<void>(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                                title: const Text(
+                                                    'Your next event'),
+                                                content: Text(
+                                                    '${next['date'] ?? 'Date TBA'} • ${next['time'] ?? 'Time TBA'}\n${next['location'] ?? ''}'),
+                                                actions: [
+                                                  TextButton(
+                                                      onPressed: () =>
+                                                          Navigator.pop(
+                                                              context),
+                                                      child: const Text('Done'))
+                                                ])),
+                                    icon: const Icon(
+                                        Icons.event_available_outlined,
+                                        color: Colors.white,
+                                        size: 23)),
+                              ]),
+                              const SizedBox(height: 6),
+                              listItem(
+                                  tickets: sortedDocs,
+                                  index: 0,
+                                  featured: true),
+                            ])),
+                      ]))),
+                  if (sortedDocs.length > 1) ...[
+                    const Padding(
+                        padding: EdgeInsets.fromLTRB(15, 14, 15, 18),
+                        child: Text('All Upcoming Events',
+                            style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white))),
+                    for (var i = 1; i < sortedDocs.length; i++)
+                      Padding(
+                          padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
+                          child: listItem(tickets: sortedDocs, index: i)),
+                  ],
+                ],
               );
             }
           },

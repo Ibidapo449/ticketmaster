@@ -1,3 +1,4 @@
+import 'package:ticketmaster/theme/transfer_light_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:ticketmaster/home.dart';
 
@@ -6,11 +7,12 @@ class TicketTransferPendinglModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return TransferLightTheme(
+        child: Container(
       height: 282,
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: Color(0xffffffff),
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(8),
           topRight: Radius.circular(8),
@@ -76,6 +78,6 @@ class TicketTransferPendinglModal extends StatelessWidget {
           )
         ],
       ),
-    );
+    ));
   }
 }

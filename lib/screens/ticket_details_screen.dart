@@ -19,7 +19,7 @@ class TicketDetails extends StatefulWidget {
 
 class _TicketDetailsState extends State<TicketDetails>
     with SingleTickerProviderStateMixin {
-  static const Color _pageBackground = Color(0xFFF5F1EA);
+  static const Color _pageBackground = Color(0xFF111111);
   static const Color _ticketBlue = Color(0xFF0D4BFF);
 
   late final PageController _pageController;
@@ -40,14 +40,16 @@ class _TicketDetailsState extends State<TicketDetails>
   String _ticketType = 'General Ticket';
   String _level = 'General Admission';
 
-  bool _notesExpanded = false;
-  bool _orderExpanded = true;
+  bool _notesExpanded = true;
+  bool _orderExpanded = false;
   bool _eventExpanded = false;
   bool _isInWalletViewMode = false;
   bool _isPageBlank = false;
   String? _editableImportantNotesMobile;
   String? _editableImportantNotesEntrance;
   String? _editableEventVenue;
+  String _referenceNumber = '';
+  String _ticketHolder = '';
   String? _editableOrderNumber;
   String? _editableLongBarcodeNumber;
   String _editableTicketFaceValue = r'$0.00';
@@ -265,6 +267,12 @@ class _TicketDetailsState extends State<TicketDetails>
     }
 
     setState(() {
+      _referenceNumber =
+          prefs.getString(_orderDetailsStorageKey('reference_number')) ?? '';
+      _ticketHolder =
+          prefs.getString(_orderDetailsStorageKey('ticket_holder')) ??
+              prefs.getString('saved_text1') ??
+              '';
       _editableImportantNotesMobile = importantNotesMobile;
       _editableImportantNotesEntrance = importantNotesEntrance;
       _editableEventVenue = eventInformationVenue;
@@ -287,7 +295,8 @@ class _TicketDetailsState extends State<TicketDetails>
   Future<void> _showTicketInfoSheet() async {
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xff232323),
+      barrierColor: Colors.black87,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -296,9 +305,9 @@ class _TicketDetailsState extends State<TicketDetails>
         return StatefulBuilder(
           builder: (context, setSheetState) {
             return DraggableScrollableSheet(
-              initialChildSize: 0.7,
+              initialChildSize: 0.72,
               minChildSize: 0.5,
-              maxChildSize: 0.7,
+              maxChildSize: 0.92,
               expand: false,
               builder: (context, scrollController) {
                 return SingleChildScrollView(
@@ -312,7 +321,7 @@ class _TicketDetailsState extends State<TicketDetails>
                           width: 40,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: Colors.grey[300],
+                            color: const Color(0xff666666),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -322,14 +331,15 @@ class _TicketDetailsState extends State<TicketDetails>
                         child: Text(
                           'Ticket Information',
                           style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.black,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
                           ),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Divider(height: 1),
+                      const Divider(
+                          height: 1, color: Color(0xff111111), thickness: 2),
 
                       // IMPORTANT NOTES
                       _buildAccordionItem(
@@ -341,16 +351,17 @@ class _TicketDetailsState extends State<TicketDetails>
                           });
                         },
                         content: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Colors.grey[200],
+                          margin: const EdgeInsets.fromLTRB(15, 0, 15, 24),
+                          padding: const EdgeInsets.all(12),
+                          decoration: const BoxDecoration(
+                            color: Color(0xff111111),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _buildEditableOrderValue(
-                                initialValue:
-                                    _editableImportantNotesMobile ?? 'Mobile',
+                                initialValue: _editableImportantNotesMobile ??
+                                    'OFFERING_DELIVERY',
                                 onChanged: (value) {
                                   _editableImportantNotesMobile = value;
                                   _saveOrderDetailEdit(
@@ -365,7 +376,7 @@ class _TicketDetailsState extends State<TicketDetails>
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
-                                  color: Colors.black,
+                                  color: Colors.white,
                                   letterSpacing: 0.5,
                                 ),
                               ),
@@ -381,11 +392,42 @@ class _TicketDetailsState extends State<TicketDetails>
                                   );
                                 },
                               ),
+                              const SizedBox(height: 24),
+                              const Text('Reference Number',
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white)),
+                              const SizedBox(height: 10),
+                              _buildEditableOrderValue(
+                                  initialValue: _referenceNumber,
+                                  onChanged: (value) {
+                                    _referenceNumber = value;
+                                    _saveOrderDetailEdit(
+                                        fieldKey: 'reference_number',
+                                        value: value);
+                                  }),
+                              const SizedBox(height: 24),
+                              const Text('Ticket Holder',
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white)),
+                              const SizedBox(height: 10),
+                              _buildEditableOrderValue(
+                                  initialValue: _ticketHolder,
+                                  onChanged: (value) {
+                                    _ticketHolder = value;
+                                    _saveOrderDetailEdit(
+                                        fieldKey: 'ticket_holder',
+                                        value: value);
+                                  }),
                             ],
                           ),
                         ),
                       ),
-                      const Divider(height: 1),
+                      const Divider(
+                          height: 1, color: Color(0xff111111), thickness: 2),
 
                       // ORDER DETAILS
                       _buildAccordionItem(
@@ -406,7 +448,7 @@ class _TicketDetailsState extends State<TicketDetails>
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w800,
-                                  color: Colors.black,
+                                  color: Colors.white,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -427,7 +469,7 @@ class _TicketDetailsState extends State<TicketDetails>
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w800,
-                                  color: Colors.black,
+                                  color: Colors.white,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -448,7 +490,7 @@ class _TicketDetailsState extends State<TicketDetails>
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w800,
-                                  color: Colors.black,
+                                  color: Colors.white,
                                 ),
                               ),
                               const SizedBox(height: 12),
@@ -456,14 +498,15 @@ class _TicketDetailsState extends State<TicketDetails>
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text(
+                                  const Flexible(
+                                      child: Text(
                                     'Ticket Face Value',
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w500,
-                                      color: Colors.black,
+                                      color: Colors.white,
                                     ),
-                                  ),
+                                  )),
                                   SizedBox(
                                     width: 112,
                                     child: _buildEditableOrderValue(
@@ -486,14 +529,15 @@ class _TicketDetailsState extends State<TicketDetails>
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text(
+                                  const Flexible(
+                                      child: Text(
                                     'GRAND TOTAL',
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w800,
-                                      color: Colors.black,
+                                      color: Colors.white,
                                     ),
-                                  ),
+                                  )),
                                   SizedBox(
                                     width: 112,
                                     child: _buildEditableOrderValue(
@@ -516,7 +560,7 @@ class _TicketDetailsState extends State<TicketDetails>
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w800,
-                                  color: Colors.black,
+                                  color: Colors.white,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -534,7 +578,8 @@ class _TicketDetailsState extends State<TicketDetails>
                           ),
                         ),
                       ),
-                      const Divider(height: 1),
+                      const Divider(
+                          height: 1, color: Color(0xff111111), thickness: 2),
 
                       // EVENT INFORMATION
                       _buildAccordionItem(
@@ -555,7 +600,7 @@ class _TicketDetailsState extends State<TicketDetails>
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w800,
-                                  color: Colors.black,
+                                  color: Colors.white,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -573,29 +618,30 @@ class _TicketDetailsState extends State<TicketDetails>
                           ),
                         ),
                       ),
-                      const Divider(height: 1),
+                      const Divider(
+                          height: 1, color: Color(0xff111111), thickness: 2),
 
                       // TERMS & CONDITIONS
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(20, 24, 20, 24),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Terms & Conditions',
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.black,
+                                color: Colors.white,
                               ),
                             ),
-                            const SizedBox(height: 16),
+                            SizedBox(height: 16),
                             Text(
                               'Take care of your ticket, as it cannot be replaced if lost, stolen or destroyed, and is valid only for event and seat printed on ticket. This ticket is a revocable license to attend the event listed on the front of the ticket and is subject to the full terms found at www.ticketmaster.com. Such license may be revoked without refund for noncompliance with terms. Unlawful sale or attempted sale prohibited. Tickets obtained from unauthorized sources may be invalid, lost, stolen, or counterfeit and if so, are void. Maximum resale restrictions may apply. NY: if venue seats more than 5,000 persons, ticket may not be resold within 1,500 feet from the physical structure of this place of entertainment under penalty of law. and is valid only for event and seat printed on ticket. This ticket is a revocable license to attend the event listed on the front of the ticket and is subject to the full terms found at www.ticketmaster.com. Such license may be revoked without refund for noncompliance with terms. Unlawful sale or attempted sale prohibited. Tickets obtained from unauthorized sources may be invalid, lost, stolen, or counterfeit and if so, are void. Maximum resale restrictions may apply. NY: if venue seats more than 5,000 persons, ticket may not be resold within 1,500 feet from the physical structure of this place of entertainment under penalty of law. IF an event is not played, ticket may be exchanged for same price seat for either: (a) rescheduled event, if any; or, if applicable, (b) any event designated by the place of entertainment within 12 months of...',
                               style: TextStyle(
                                 fontSize: 14,
                                 height: 1.5,
-                                color: Colors.grey[800],
+                                color: Colors.white70,
                                 fontWeight: FontWeight.w400,
                               ),
                             ),
@@ -623,9 +669,9 @@ class _TicketDetailsState extends State<TicketDetails>
       onChanged: onChanged,
       textAlign: textAlign,
       style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w500,
-        color: Colors.black,
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        color: Colors.white,
       ),
       decoration: const InputDecoration(
         isDense: true,
@@ -656,13 +702,13 @@ class _TicketDetailsState extends State<TicketDetails>
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: Colors.black,
+                    color: Colors.white,
                     letterSpacing: 0.5,
                   ),
                 ),
                 Icon(
                   isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                  color: Colors.grey[600],
+                  color: Colors.white,
                   size: 28,
                 ),
               ],
@@ -725,9 +771,9 @@ class _TicketDetailsState extends State<TicketDetails>
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      _buildWalletButton(),
+                                      Expanded(child: _buildWalletButton()),
                                       const SizedBox(width: 14),
-                                      _buildInfoButton(),
+                                      Expanded(child: _buildInfoButton()),
                                     ],
                                   ),
                                 ],
@@ -748,7 +794,7 @@ class _TicketDetailsState extends State<TicketDetails>
                   onDoubleTap: () {
                     _setPageBlank(false);
                   },
-                  child: const ColoredBox(color: Colors.white),
+                  child: const ColoredBox(color: _pageBackground),
                 ),
               ),
           ],
@@ -768,7 +814,7 @@ class _TicketDetailsState extends State<TicketDetails>
             icon: const Icon(
               Icons.arrow_back_ios_new_rounded,
               size: 20,
-              color: Color(0xFF211E1A),
+              color: Color(0xFFFFFFFF),
             ),
           ),
           const SizedBox(width: 2),
@@ -785,7 +831,7 @@ class _TicketDetailsState extends State<TicketDetails>
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF171412),
+                      color: Color(0xFFFFFFFF),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -796,7 +842,7 @@ class _TicketDetailsState extends State<TicketDetails>
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF6B645D),
+                      color: Color(0xFFBBBBBB),
                     ),
                   ),
                 ],
@@ -813,9 +859,9 @@ class _TicketDetailsState extends State<TicketDetails>
       padding: const EdgeInsets.symmetric(horizontal: 7),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: const Color(0xff232323),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFDCD4CA)),
+          border: Border.all(color: const Color(0xFF333333)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.08),
@@ -851,7 +897,7 @@ class _TicketDetailsState extends State<TicketDetails>
                           child: FractionallySizedBox(
                             widthFactor: 0.8,
                             child: Container(
-                              color: Colors.white,
+                              color: const Color(0xff232323),
                               padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -866,7 +912,7 @@ class _TicketDetailsState extends State<TicketDetails>
                                     style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF181512),
+                                      color: Color(0xFFFFFFFF),
                                     ),
                                   ),
                                   const SizedBox(height: 2),
@@ -878,7 +924,7 @@ class _TicketDetailsState extends State<TicketDetails>
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
-                                      color: Color(0xFF6D655E),
+                                      color: Color(0xFFBBBBBB),
                                     ),
                                   ),
                                 ],
@@ -911,7 +957,7 @@ class _TicketDetailsState extends State<TicketDetails>
               fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.6,
-              color: Color(0xFF706961),
+              color: Color(0xFFBBBBBB),
             ),
           ),
           const SizedBox(height: 4),
@@ -920,14 +966,14 @@ class _TicketDetailsState extends State<TicketDetails>
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF171412),
+              color: Color(0xFFFFFFFF),
             ),
           ),
           const SizedBox(height: 16),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 7),
-            color: const Color(0xFF171412),
+            color: const Color(0xff111111),
             alignment: Alignment.center,
             child: Text(
               _accessLabel(),
@@ -949,7 +995,7 @@ class _TicketDetailsState extends State<TicketDetails>
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF706961),
+                color: Color(0xFFBBBBBB),
               ),
             ),
           ],
@@ -979,13 +1025,13 @@ class _TicketDetailsState extends State<TicketDetails>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
-                  'Screenshots won\'t get you in',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF6D655E),
-                  ),
+                const Flexible(
+                  child: Text('Screenshots won\'t get you in',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF6D655E),
+                      )),
                 ),
                 Icon(
                   Icons.refresh_rounded,
@@ -1046,7 +1092,7 @@ class _TicketDetailsState extends State<TicketDetails>
   Widget _buildTicketImage() {
     return Container(
       width: double.infinity,
-      color: const Color(0xFFEFE6DB),
+      color: const Color(0xFF232323),
       child: _imageUrl.trim().isEmpty
           ? const Center(
               child: Icon(
@@ -1075,7 +1121,7 @@ class _TicketDetailsState extends State<TicketDetails>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
+        color: const Color(0xff232323),
         borderRadius: BorderRadius.circular(999),
         boxShadow: [
           BoxShadow(
@@ -1090,7 +1136,7 @@ class _TicketDetailsState extends State<TicketDetails>
         style: const TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w700,
-          color: Color(0xFF2A2622),
+          color: Color(0xFFFFFFFF),
         ),
       ),
     );
@@ -1108,7 +1154,7 @@ class _TicketDetailsState extends State<TicketDetails>
         height: 48,
         width: 140,
         decoration: BoxDecoration(
-          color: const Color(0xFF171412),
+          color: const Color(0xff111111),
           borderRadius: BorderRadius.circular(10),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -1150,9 +1196,9 @@ class _TicketDetailsState extends State<TicketDetails>
         height: 48,
         width: 140,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.65),
+          color: const Color(0xff232323),
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: const Color(0xFFC6BDB2)),
+          border: Border.all(color: const Color(0xFF555555)),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
@@ -1163,7 +1209,7 @@ class _TicketDetailsState extends State<TicketDetails>
               width: 24,
               height: 24,
               colorFilter: const ColorFilter.mode(
-                Color(0xFF171412),
+                Color(0xFFFFFFFF),
                 BlendMode.srcIn,
               ),
             ),
@@ -1175,7 +1221,7 @@ class _TicketDetailsState extends State<TicketDetails>
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF171412),
+                  color: Color(0xFFFFFFFF),
                 ),
               ),
             ),

@@ -243,7 +243,7 @@ class _BarcodeScreenState extends State<BarcodeScreen>
                   onDoubleTap: () {
                     _setPageBlank(false);
                   },
-                  child: const ColoredBox(color: Colors.white),
+                  child: const ColoredBox(color: Color(0xff111111)),
                 ),
               ),
           ],
@@ -434,7 +434,7 @@ class _BarcodeScreenState extends State<BarcodeScreen>
         margin: const EdgeInsets.symmetric(horizontal: 20),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: const Color(0xff242424),
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
@@ -451,7 +451,7 @@ class _BarcodeScreenState extends State<BarcodeScreen>
             const Text(
               "Screenshots won't get you in",
               style: TextStyle(
-                color: Colors.black87,
+                color: Colors.white,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -577,7 +577,7 @@ class _BarcodeScreenState extends State<BarcodeScreen>
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                    color: Colors.white,
                   ),
                 ),
               ],

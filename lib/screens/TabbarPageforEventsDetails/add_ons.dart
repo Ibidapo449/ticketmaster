@@ -6,14 +6,14 @@ class AddOns extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
+      color: const Color(0xff111111),
       padding: const EdgeInsets.all(24),
       child: Center(
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           decoration: BoxDecoration(
-            color: const Color(0xFFF5F5F5),
+            color: const Color(0xFF232323),
             borderRadius: BorderRadius.circular(8),
           ),
           child: const Column(
@@ -22,7 +22,7 @@ class AddOns extends StatelessWidget {
               Icon(
                 Icons.local_activity_outlined,
                 size: 34,
-                color: Color(0xFF6A6A6A),
+                color: Color(0xFFBBBBBB),
               ),
               SizedBox(height: 12),
               Text(
@@ -31,7 +31,7 @@ class AddOns extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF353535),
+                  color: Color(0xFFEEEEEE),
                 ),
               ),
             ],

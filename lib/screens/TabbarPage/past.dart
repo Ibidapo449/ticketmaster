@@ -11,7 +11,7 @@ class _PastState extends State<Past> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
+      color: const Color(0xff111111),
     );
   }
 }

@@ -56,9 +56,9 @@ class _EventDetailaScreenWithTabbarState
   static const String _transferDisabledKey = 'event_tabbar_transfer_disabled';
   static const String _legacyMapAccessKey = 'mapAccess';
   static const String _sellActiveKeyPrefix = 'event_tabbar_sell_active';
-  static const double _expandedHeroHeight = 302.0;
+  static const double _expandedHeroHeight = 322.0;
   static const double _collapsedHeroBodyHeight = 72.0;
-  static const double _heroImageHeight = 146.0;
+  static const double _heroImageHeight = 156.0;
 
   late final TabController _tabController;
   late final ScrollController _scrollController;
@@ -66,7 +66,8 @@ class _EventDetailaScreenWithTabbarState
   double _scrollOffset = 0;
   bool _isAuthenticating = false;
   bool _isTransferEnabled = true;
-  bool _isSellActive = false;
+  bool _isSellActive = true;
+  bool _isUpgradeActive = true;
   bool _canUseAppleMap = true;
   bool _isResolvingMapAccess = true;
   bool _showInitialShimmer = true;
@@ -158,7 +159,7 @@ class _EventDetailaScreenWithTabbarState
 
   Future<void> _loadSellState() async {
     final prefs = await SharedPreferences.getInstance();
-    final isSellActive = prefs.getBool(_sellStateStorageKey()) ?? false;
+    final isSellActive = prefs.getBool(_sellStateStorageKey()) ?? true;
 
     if (!mounted) {
       return;
@@ -166,6 +167,8 @@ class _EventDetailaScreenWithTabbarState
 
     setState(() {
       _isSellActive = isSellActive;
+      _isUpgradeActive =
+          prefs.getBool('${_sellStateStorageKey()}_upgrade') ?? true;
     });
   }
 
@@ -180,6 +183,12 @@ class _EventDetailaScreenWithTabbarState
     setState(() {
       _isSellActive = value;
     });
+  }
+
+  Future<void> _setUpgradeState(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('${_sellStateStorageKey()}_upgrade', value);
+    if (mounted) setState(() => _isUpgradeActive = value);
   }
 
   Future<void> _loadMapAccessState() async {
@@ -340,9 +349,6 @@ class _EventDetailaScreenWithTabbarState
   String _displayTitle() {
     final event = widget.eventName.trim().toUpperCase();
     final artist = widget.artistName.trim().toUpperCase();
-    if (event.isNotEmpty && artist.isNotEmpty) {
-      return '$event - $artist';
-    }
     return event.isNotEmpty ? event : artist;
   }
 
@@ -471,7 +477,7 @@ class _EventDetailaScreenWithTabbarState
 
     if (_showInitialShimmer) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF4F3F6),
+        backgroundColor: const Color(0xff111111),
         body: _buildLoadingShimmer(
           topInset: topInset,
           bottomInset: bottomInset,
@@ -480,7 +486,7 @@ class _EventDetailaScreenWithTabbarState
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xff111111),
       body: Stack(
         children: [
           Positioned.fill(
@@ -512,15 +518,17 @@ class _EventDetailaScreenWithTabbarState
                   pinned: true,
                   delegate: _PinnedTabBarDelegate(
                     TabBar(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 9),
                       controller: _tabController,
-                      labelColor: Colors.black,
-                      unselectedLabelColor: const Color(0xFF707070),
-                      indicatorColor: Colors.black,
-                      indicatorWeight: 2.5,
+                      labelColor: Colors.white,
+                      unselectedLabelColor: const Color(0xFFbcbcbc),
+                      indicatorColor: Colors.white,
+                      indicatorWeight: 3,
                       indicatorSize: TabBarIndicatorSize.tab,
-                      indicatorPadding: EdgeInsets.zero,
-                      dividerColor: const Color(0xFFE0E0E0),
+                      indicatorPadding:
+                          const EdgeInsets.symmetric(horizontal: 5),
+                      dividerColor: Colors.transparent,
+                      dividerHeight: 0,
                       labelPadding: EdgeInsets.zero,
                       labelStyle: const TextStyle(
                         fontSize: 13,
@@ -541,7 +549,7 @@ class _EventDetailaScreenWithTabbarState
                 if (_tabController.index == 1) ..._buildExtraSlivers(),
                 SliverToBoxAdapter(
                   child: Container(
-                    color: Colors.white,
+                    color: const Color(0xff111111),
                     height: 96 + bottomInset,
                   ),
                 ),
@@ -564,7 +572,7 @@ class _EventDetailaScreenWithTabbarState
           if (_isAuthenticating)
             Positioned.fill(
               child: Container(
-                color: Colors.white.withValues(alpha: 0.82),
+                color: Colors.black.withValues(alpha: 0.82),
                 child: const Center(
                   child: CircularProgressIndicator.adaptive(),
                 ),
@@ -591,7 +599,7 @@ class _EventDetailaScreenWithTabbarState
                   children: [
                     const Positioned.fill(
                       child: ColoredBox(
-                        color: Color(0xFFE5E2E7),
+                        color: Color(0xFF242424),
                       ),
                     ),
                     Positioned(
@@ -634,7 +642,7 @@ class _EventDetailaScreenWithTabbarState
                                   14,
                                   18,
                                 ),
-                                color: const Color(0xFFA6A3A9),
+                                color: const Color(0xFF242424),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -642,24 +650,24 @@ class _EventDetailaScreenWithTabbarState
                                       width: 160,
                                       height: 14,
                                       borderRadius: BorderRadius.circular(4),
-                                      baseColor: const Color(0xFFBBB8BE),
-                                      highlightColor: const Color(0xFFD0CDD2),
+                                      baseColor: const Color(0xFF303030),
+                                      highlightColor: const Color(0xFF414141),
                                     ),
                                     const SizedBox(height: 18),
                                     _buildShimmerBox(
                                       width: double.infinity,
                                       height: 20,
                                       borderRadius: BorderRadius.circular(4),
-                                      baseColor: const Color(0xFFBBB8BE),
-                                      highlightColor: const Color(0xFFD0CDD2),
+                                      baseColor: const Color(0xFF303030),
+                                      highlightColor: const Color(0xFF414141),
                                     ),
                                     const SizedBox(height: 14),
                                     _buildShimmerBox(
                                       width: 280,
                                       height: 18,
                                       borderRadius: BorderRadius.circular(4),
-                                      baseColor: const Color(0xFFBBB8BE),
-                                      highlightColor: const Color(0xFFD0CDD2),
+                                      baseColor: const Color(0xFF303030),
+                                      highlightColor: const Color(0xFF414141),
                                     ),
                                     const SizedBox(height: 22),
                                     Row(
@@ -670,9 +678,9 @@ class _EventDetailaScreenWithTabbarState
                                             height: 14,
                                             borderRadius:
                                                 BorderRadius.circular(4),
-                                            baseColor: const Color(0xFFBBB8BE),
+                                            baseColor: const Color(0xFF303030),
                                             highlightColor:
-                                                const Color(0xFFD0CDD2),
+                                                const Color(0xFF414141),
                                           ),
                                         ),
                                         const SizedBox(width: 14),
@@ -681,9 +689,9 @@ class _EventDetailaScreenWithTabbarState
                                           height: 20,
                                           borderRadius:
                                               BorderRadius.circular(4),
-                                          baseColor: const Color(0xFFBBB8BE),
+                                          baseColor: const Color(0xFF303030),
                                           highlightColor:
-                                              const Color(0xFFD0CDD2),
+                                              const Color(0xFF414141),
                                         ),
                                         const SizedBox(width: 6),
                                         _buildShimmerBox(
@@ -691,9 +699,9 @@ class _EventDetailaScreenWithTabbarState
                                           height: 18,
                                           borderRadius:
                                               BorderRadius.circular(4),
-                                          baseColor: const Color(0xFFBBB8BE),
+                                          baseColor: const Color(0xFF303030),
                                           highlightColor:
-                                              const Color(0xFFD0CDD2),
+                                              const Color(0xFF414141),
                                         ),
                                       ],
                                     ),
@@ -707,8 +715,8 @@ class _EventDetailaScreenWithTabbarState
                                   width: 226,
                                   height: 20,
                                   borderRadius: BorderRadius.circular(3),
-                                  baseColor: const Color(0xFFB0ADB3),
-                                  highlightColor: const Color(0xFFC7C4C9),
+                                  baseColor: const Color(0xFF292929),
+                                  highlightColor: const Color(0xFF3A3A3A),
                                 ),
                               ),
                             ],
@@ -717,8 +725,8 @@ class _EventDetailaScreenWithTabbarState
                             width: double.infinity,
                             height: 48,
                             borderRadius: BorderRadius.zero,
-                            baseColor: const Color(0xFF9D9AA1),
-                            highlightColor: const Color(0xFFB5B2B8),
+                            baseColor: const Color(0xFF292929),
+                            highlightColor: const Color(0xFF3A3A3A),
                           ),
                         ],
                       ),
@@ -727,7 +735,7 @@ class _EventDetailaScreenWithTabbarState
                 ),
               ),
               Container(
-                color: Colors.white,
+                color: const Color(0xff111111),
                 padding: const EdgeInsets.fromLTRB(14, 18, 14, 0),
                 child: Column(
                   children: [
@@ -828,7 +836,7 @@ class _EventDetailaScreenWithTabbarState
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F2F5),
+        color: const Color(0xFF232323),
         borderRadius: BorderRadius.circular(2),
       ),
       child: Column(
@@ -846,7 +854,7 @@ class _EventDetailaScreenWithTabbarState
           ),
           Container(
             height: 1,
-            color: Colors.white,
+            color: const Color(0xff111111),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 16, 12, 18),
@@ -897,8 +905,8 @@ class _EventDetailaScreenWithTabbarState
     required double height,
     BorderRadiusGeometry borderRadius =
         const BorderRadius.all(Radius.circular(8)),
-    Color baseColor = const Color(0xFFE7E4E9),
-    Color highlightColor = const Color(0xFFF3F1F5),
+    Color baseColor = const Color(0xFF292929),
+    Color highlightColor = const Color(0xFF383838),
   }) {
     return AnimatedBuilder(
       animation: _shimmerController,
@@ -940,7 +948,7 @@ class _EventDetailaScreenWithTabbarState
         .transform(((revealProgress - 0.58) / 0.42).clamp(0.0, 1.0));
 
     return ColoredBox(
-      color: Colors.white,
+      color: const Color(0xff111111),
       child: SizedBox(
         height: initialSheetTop,
         width: double.infinity,
@@ -957,11 +965,11 @@ class _EventDetailaScreenWithTabbarState
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
-                        color: Colors.grey.shade300,
+                        color: const Color(0xff242424),
                         alignment: Alignment.center,
                         child: const Icon(
                           Icons.image_not_supported_outlined,
-                          color: Colors.black45,
+                          color: Colors.white38,
                           size: 40,
                         ),
                       );
@@ -1107,8 +1115,11 @@ class _EventDetailaScreenWithTabbarState
                   ),
                   Positioned(
                     left: 13,
+                    right: 13,
                     bottom: 0,
-                    child: _buildHeroDateChip(),
+                    child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: _buildHeroDateChip()),
                   ),
                 ],
               ),
@@ -1131,6 +1142,8 @@ class _EventDetailaScreenWithTabbarState
       padding: const EdgeInsets.fromLTRB(14, 8, 18, 8),
       child: Text(
         '${widget.date.toUpperCase()} • ${widget.time}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: const TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w800,
@@ -1163,7 +1176,7 @@ class _EventDetailaScreenWithTabbarState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
-                      width: 300,
+                      width: double.infinity,
                       child: Text(
                         _displayTitle(),
                         style: const TextStyle(
@@ -1196,11 +1209,8 @@ class _EventDetailaScreenWithTabbarState
                         const SizedBox(width: 10),
                         Row(
                           children: [
-                            Icon(
-                              Icons.confirmation_num_outlined,
-                              size: 18,
-                              color: Colors.white.withValues(alpha: 0.92),
-                            ),
+                            Image.asset('assets/images/ticket-inactive.PNG',
+                                width: 22, height: 22),
                             const SizedBox(width: 4),
                             Text(
                               'x${widget.number_of_ticket}',
@@ -1261,7 +1271,7 @@ class _EventDetailaScreenWithTabbarState
     return [
       SliverToBoxAdapter(
         child: Container(
-          color: Colors.white,
+          color: const Color(0xff111111),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
             child: Column(
@@ -1281,7 +1291,7 @@ class _EventDetailaScreenWithTabbarState
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF222222),
+                                color: Color(0xFFFFFFFF),
                               ),
                             ),
                           ),
@@ -1290,7 +1300,7 @@ class _EventDetailaScreenWithTabbarState
                             'x$ticketCount Tickets',
                             style: const TextStyle(
                               fontSize: 15,
-                              color: Color(0xFF6C6C6C),
+                              color: Color(0xFFAAAAAA),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -1299,13 +1309,21 @@ class _EventDetailaScreenWithTabbarState
                     ),
                     const Padding(
                       padding: EdgeInsets.only(top: 6),
-                      child: Icon(Icons.more_vert, color: Color(0xFF3B3B3B)),
+                      child: Icon(Icons.more_vert, color: Color(0xFFFFFFFF)),
                     ),
                   ],
                 ),
                 const SizedBox(height: 14),
                 for (int i = 0; i < ticketCount; i++) _buildTicketCard(i + 1),
                 const SizedBox(height: 14),
+                const Padding(
+                  padding: EdgeInsets.only(top: 6, bottom: 24),
+                  child: Text('MORE OPTIONS',
+                      style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white)),
+                ),
                 _buildDirectionsSection(),
                 const SizedBox(height: 20),
                 _buildShareSection(),
@@ -1316,7 +1334,7 @@ class _EventDetailaScreenWithTabbarState
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF4F4F4),
+                    color: const Color(0xFF232323),
                     border: Border(
                       top: BorderSide(
                         color: Colors.black.withValues(alpha: 0.08),
@@ -1331,12 +1349,12 @@ class _EventDetailaScreenWithTabbarState
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF232323),
+                          color: Colors.white,
                         ),
                       ),
                       SizedBox(width: 12),
                       Icon(Icons.ios_share_outlined,
-                          size: 18, color: Color(0xFF232323)),
+                          size: 18, color: Colors.white),
                     ],
                   ),
                 ),
@@ -1356,7 +1374,7 @@ class _EventDetailaScreenWithTabbarState
       SliverFillRemaining(
         hasScrollBody: false,
         child: ColoredBox(
-          color: Colors.white,
+          color: Color(0xff111111),
         ),
       ),
     ];
@@ -1368,29 +1386,72 @@ class _EventDetailaScreenWithTabbarState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _VenueDirectionsMap(
-          geocodeQuery: geocodeQuery,
-          pinTitle: widget.location.trim().isNotEmpty
-              ? widget.location
-              : geocodeQuery,
-          pinSubtitle: widget.address.trim().isNotEmpty &&
-                  widget.address.trim() != widget.location.trim()
-              ? widget.address
-              : null,
-          hasMapAccess: _canUseAppleMap,
-          isAccessLoading: _isResolvingMapAccess,
+        Stack(
+          children: [
+            _VenueDirectionsMap(
+              geocodeQuery: geocodeQuery,
+              pinTitle: widget.location.trim().isNotEmpty
+                  ? widget.location
+                  : geocodeQuery,
+              pinSubtitle: widget.address.trim().isNotEmpty &&
+                      widget.address.trim() != widget.location.trim()
+                  ? widget.address
+                  : null,
+              hasMapAccess: _canUseAppleMap,
+              isAccessLoading: _isResolvingMapAccess,
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(15, 16, 15, 30),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: .35),
+                        Colors.transparent
+                      ],
+                    ),
+                  ),
+                  child: Text(
+                    widget.location.trim().isNotEmpty
+                        ? widget.location.split(' - ').first.trim()
+                        : geocodeQuery,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 23,
+                      height: 1.45,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                      shadows: [
+                        Shadow(
+                            color: Colors.black54,
+                            blurRadius: 3,
+                            offset: Offset(0, 1))
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 12),
-          color: const Color(0xFFEBEBEB),
+          color: const Color(0xFF232323),
           alignment: Alignment.center,
           child: const Text(
             'Get Directions',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF232323),
+              color: Colors.white,
             ),
           ),
         ),
@@ -1400,7 +1461,7 @@ class _EventDetailaScreenWithTabbarState
 
   Widget _buildShareSection() {
     return Container(
-      color: const Color(0xFFF4F4F4),
+      color: const Color(0xFF232323),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1457,11 +1518,11 @@ class _EventDetailaScreenWithTabbarState
                                     fit: BoxFit.cover,
                                     errorBuilder: (context, error, stackTrace) {
                                       return Container(
-                                        color: Colors.grey.shade300,
+                                        color: const Color(0xff242424),
                                         alignment: Alignment.center,
                                         child: const Icon(
                                           Icons.image_not_supported_outlined,
-                                          color: Colors.black45,
+                                          color: Colors.white38,
                                           size: 32,
                                         ),
                                       );
@@ -1548,8 +1609,8 @@ class _EventDetailaScreenWithTabbarState
                             const SizedBox(height: 10),
                             Container(
                               width: 90,
-                              height: 5,
-                              color: Colors.white,
+                              height: 4,
+                              color: const Color(0xffc88f70),
                             ),
                           ],
                         ),
@@ -1567,7 +1628,7 @@ class _EventDetailaScreenWithTabbarState
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                     fontSize: 16,
-                    color: const Color(0xFF181818),
+                    color: const Color(0xFFFFFFFF),
                   ),
             ),
           ),
@@ -1579,7 +1640,7 @@ class _EventDetailaScreenWithTabbarState
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
                 height: 1.55,
-                color: Colors.black.withValues(alpha: 0.72),
+                color: Colors.white.withValues(alpha: 0.78),
               ),
             ),
           ),
@@ -1597,7 +1658,7 @@ class _EventDetailaScreenWithTabbarState
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0EEEE),
+        color: const Color(0xFF232323),
         borderRadius: BorderRadius.circular(2),
       ),
       child: Column(
@@ -1612,13 +1673,13 @@ class _EventDetailaScreenWithTabbarState
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF232323),
+                color: Colors.white,
               ),
             ),
           ),
           Container(
             height: 1,
-            color: Colors.white.withValues(alpha: 0.95),
+            color: const Color(0xff111111),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
@@ -1703,7 +1764,7 @@ class _EventDetailaScreenWithTabbarState
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.4,
-            color: Color(0xFF7C7C7C),
+            color: Color(0xFFBBBBBB),
           ),
         ),
         const SizedBox(height: 4),
@@ -1713,7 +1774,7 @@ class _EventDetailaScreenWithTabbarState
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF202020),
+            color: Color(0xFFFFFFFF),
           ),
         ),
       ],
@@ -1732,7 +1793,7 @@ class _EventDetailaScreenWithTabbarState
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF202020),
+            color: Color(0xFFFFFFFF),
           ),
         ),
       ],
@@ -1757,10 +1818,10 @@ class _EventDetailaScreenWithTabbarState
 
   Widget _buildBottomPill() {
     return Container(
-      width: 190,
-      height: 56,
+      width: 234,
+      height: 58,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xff242424),
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
@@ -1773,30 +1834,34 @@ class _EventDetailaScreenWithTabbarState
       child: Row(
         children: [
           Expanded(
+              child: _buildFloatingAction(
+                  label: 'Upgrade',
+                  icon: Icons.arrow_upward,
+                  enabled: _isUpgradeActive,
+                  isActive: _isUpgradeActive,
+                  onDoubleTap: () => _setUpgradeState(!_isUpgradeActive))),
+          Container(width: 1, height: 36, color: const Color(0xff444444)),
+          Expanded(
             child: _buildFloatingAction(
               label: 'Transfer',
               icon: Icons.north_east,
               enabled: _isTransferEnabled,
               isActive: _isTransferEnabled,
-              onTap: () async {
-                await _setSellState(false);
-                _startTransferFlow();
-              },
+              onTap: _startTransferFlow,
             ),
           ),
           Container(
             width: 1,
             margin: const EdgeInsets.symmetric(vertical: 10),
-            color: const Color(0xFFE2E2E2),
+            color: const Color(0xff444444),
           ),
           Expanded(
             child: _buildFloatingAction(
               label: 'Sell',
-              icon: _isSellActive ? Icons.north_east : Icons.sell_outlined,
+              icon: Icons.sync,
               isActive: _isSellActive,
-              onTap: () async {
-                await _setSellState(!_isSellActive);
-              },
+              enabled: _isSellActive,
+              onDoubleTap: () => _setSellState(!_isSellActive),
             ),
           ),
         ],
@@ -1810,16 +1875,18 @@ class _EventDetailaScreenWithTabbarState
     bool enabled = true,
     bool isActive = true,
     VoidCallback? onTap,
+    VoidCallback? onDoubleTap,
   }) {
     final isHighlighted = enabled && isActive;
     final iconColor =
-        isHighlighted ? const Color(0xFF2A5AA8) : const Color(0xFFD7D7D7);
+        isHighlighted ? const Color(0xff5899ff) : const Color(0xff666666);
     final textColor =
-        isHighlighted ? const Color(0xFF404040) : const Color(0xFFB7B7B7);
+        isHighlighted ? const Color(0xffeeeeee) : const Color(0xff888888);
 
     return InkWell(
       borderRadius: BorderRadius.circular(28),
-      onTap: enabled ? (onTap ?? () {}) : null,
+      onTap: enabled ? onTap : null,
+      onDoubleTap: onDoubleTap,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -1870,31 +1937,35 @@ class _VenueDirectionsMapState extends State<_VenueDirectionsMap> {
   @override
   void didUpdateWidget(covariant _VenueDirectionsMap oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.geocodeQuery != widget.geocodeQuery) {
+    if (oldWidget.geocodeQuery != widget.geocodeQuery ||
+        oldWidget.pinTitle != widget.pinTitle) {
       _resolvedLocationFuture = _resolveLocation();
     }
   }
 
   Future<_ResolvedVenueLocation?> _resolveLocation() async {
-    final query = widget.geocodeQuery.trim();
-    if (query.isEmpty) {
-      return null;
-    }
-
-    try {
-      final locations = await geocoding.locationFromAddress(query);
-      if (locations.isEmpty) {
-        return null;
+    final queries = <String>{
+      [widget.pinTitle.trim(), widget.geocodeQuery.trim()]
+          .where((part) => part.isNotEmpty)
+          .toSet()
+          .join(', '),
+      widget.geocodeQuery.trim(),
+      widget.pinTitle.trim(),
+    };
+    for (final query in queries.where((query) => query.isNotEmpty)) {
+      try {
+        final locations =
+            await geocoding.Geocoding().locationFromAddress(query);
+        if (locations.isNotEmpty) {
+          return _ResolvedVenueLocation(
+              latitude: locations.first.latitude,
+              longitude: locations.first.longitude);
+        }
+      } catch (_) {
+        // Try the alternate venue/address query before showing a fallback.
       }
-
-      final first = locations.first;
-      return _ResolvedVenueLocation(
-        latitude: first.latitude,
-        longitude: first.longitude,
-      );
-    } catch (_) {
-      return null;
     }
+    return null;
   }
 
   @override
@@ -1907,7 +1978,9 @@ class _VenueDirectionsMapState extends State<_VenueDirectionsMap> {
     }
 
     if (!widget.hasMapAccess) {
-      return _buildDisabledMapImageCard();
+      return _buildFallbackCard(
+          message:
+              '${widget.pinTitle}\nMap preview is unavailable for this account.');
     }
 
     if (Theme.of(context).platform != TargetPlatform.iOS) {
@@ -1944,6 +2017,8 @@ class _VenueDirectionsMapState extends State<_VenueDirectionsMap> {
             height: 210,
             width: double.infinity,
             child: apple_maps.AppleMap(
+              key: ValueKey(
+                  '${resolvedLocation.latitude},${resolvedLocation.longitude}'),
               initialCameraPosition: apple_maps.CameraPosition(
                 target: target,
                 zoom: 14.5,
@@ -1984,7 +2059,7 @@ class _VenueDirectionsMapState extends State<_VenueDirectionsMap> {
       child: Container(
         height: 240,
         width: double.infinity,
-        color: const Color(0xFFEDEDED),
+        color: const Color(0xFF232323),
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -2008,49 +2083,7 @@ class _VenueDirectionsMapState extends State<_VenueDirectionsMap> {
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF5E5E5E),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDisabledMapImageCard() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(2),
-      child: SizedBox(
-        height: 240,
-        width: double.infinity,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              'assets/images/map3.jpg',
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  color: const Color(0xFFEDEDED),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.map_outlined,
-                    size: 42,
-                    color: Color(0xFF7D7D7D),
-                  ),
-                );
-              },
-            ),
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.04),
-                    Colors.black.withValues(alpha: 0.18),
-                  ],
-                ),
+                color: Color(0xFFBBBBBB),
               ),
             ),
           ],
@@ -2088,8 +2121,28 @@ class _PinnedTabBarDelegate extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) {
     return Material(
-      color: Colors.white,
-      child: tabBar,
+      color: const Color(0xff111111),
+      child: Stack(
+        children: [
+          Positioned(
+            left: 14,
+            right: 14,
+            bottom: 0,
+            child: Row(
+              children: [
+                Expanded(
+                    child:
+                        Container(height: 2, color: const Color(0xff555555))),
+                const SizedBox(width: 10),
+                Expanded(
+                    child:
+                        Container(height: 2, color: const Color(0xff555555))),
+              ],
+            ),
+          ),
+          tabBar,
+        ],
+      ),
     );
   }
 

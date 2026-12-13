@@ -1,3 +1,4 @@
+import 'package:ticketmaster/theme/transfer_light_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,7 +35,8 @@ class _TransferAuthorizationPageState extends State<TransferAuthorizationPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return TransferLightTheme(
+        child: Scaffold(
       appBar: AppBar(
         backgroundColor: const Color.fromARGB(255, 33, 33, 33),
         elevation: 0,
@@ -71,7 +73,7 @@ class _TransferAuthorizationPageState extends State<TransferAuthorizationPage> {
                   'The transfer of ticket(s) to the email below is\ncompleted and the ticket(s) are being\nprocessed.\nThe recipient will receive the ticket(s) within 1 - 3 hours',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.black,
+                    color: Colors.black87,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -132,7 +134,7 @@ class _TransferAuthorizationPageState extends State<TransferAuthorizationPage> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   @override
@@ -141,7 +143,3 @@ class _TransferAuthorizationPageState extends State<TransferAuthorizationPage> {
     super.dispose();
   }
 }
-
-
-
-

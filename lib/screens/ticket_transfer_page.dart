@@ -1,3 +1,4 @@
+import 'package:ticketmaster/theme/transfer_light_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ticketmaster/screens/transfer_authorization_page.dart';
@@ -34,7 +35,8 @@ class _TransferTicketPageState extends State<TransferTicketPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return TransferLightTheme(
+        child: Scaffold(
       appBar: AppBar(
         backgroundColor: const Color.fromARGB(255, 33, 33, 33),
         elevation: 0,
@@ -71,7 +73,7 @@ class _TransferTicketPageState extends State<TransferTicketPage> {
               'Confirm the tickets(s) transfer to the email \nbelow',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.black,
+                color: Colors.black87,
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
               ),
@@ -131,7 +133,7 @@ class _TransferTicketPageState extends State<TransferTicketPage> {
               'The ticket(s) will be permanently \ntransferred and available in the \n recipient account',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.black,
+                color: Colors.black87,
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
               ),
@@ -167,7 +169,7 @@ class _TransferTicketPageState extends State<TransferTicketPage> {
           ],
         ),
       ),
-    );
+    ));
   }
 
   @override

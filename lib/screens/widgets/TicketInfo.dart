@@ -365,7 +365,7 @@ class _TicketInfoSectionState extends State<TicketInfoSection> {
                       width: 25,
                       child: Image.asset(
                         "assets/images/verified.png",
-                        color: Colors.black,
+                        color: Colors.white,
                       )),
                   const SizedBox(
                     height: 10,
@@ -508,7 +508,7 @@ class _TicketInfoSectionState extends State<TicketInfoSection> {
                     child: const Text(
                       "Ticket Details",
                       style: TextStyle(
-                          color: Colors.black,
+                          color: Colors.white,
                           fontSize: 14,
                           fontWeight: FontWeight.w600),
                     ))

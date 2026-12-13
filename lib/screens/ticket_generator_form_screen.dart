@@ -8,12 +8,17 @@ class TicketGeneratorForm extends StatefulWidget {
 }
 
 class _TicketGeneratorFormState extends State<TicketGeneratorForm> {
-  final TextEditingController _artistNameEditingController = TextEditingController();
-  final TextEditingController _eventTitleEditingController = TextEditingController();
-  final TextEditingController _ticketTypeEditingController = TextEditingController();
+  final TextEditingController _artistNameEditingController =
+      TextEditingController();
+  final TextEditingController _eventTitleEditingController =
+      TextEditingController();
+  final TextEditingController _ticketTypeEditingController =
+      TextEditingController();
   final TextEditingController _venueEditingController = TextEditingController();
-  final TextEditingController _locationEditingController = TextEditingController();
-  final TextEditingController _sectionEditingController = TextEditingController();
+  final TextEditingController _locationEditingController =
+      TextEditingController();
+  final TextEditingController _sectionEditingController =
+      TextEditingController();
   final TextEditingController _seatEditingController = TextEditingController();
   final TextEditingController _rowEditingController = TextEditingController();
   final TextEditingController _dateEditingController = TextEditingController();
@@ -37,8 +42,7 @@ class _TicketGeneratorFormState extends State<TicketGeneratorForm> {
             const Wrap(children: [
               Text(
                 'Please fill the form for each ticket item and make sure to click on "Add ticket" to add each ticket item to cart before proceding to click "Generate tickets"',
-                style:
-                    TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
               )
             ]),
             const SizedBox(
@@ -172,21 +176,23 @@ class _TicketGeneratorFormState extends State<TicketGeneratorForm> {
                     keyboardType: TextInputType.text),
               ],
             ),
-          const SizedBox(height: 15,),
+            const SizedBox(
+              height: 15,
+            ),
             Center(
               child: Container(
                 height: 50,
                 width: MediaQuery.of(context).size.width * 0.7,
-                decoration:  BoxDecoration(
-                  color: Colors.grey,
-                  borderRadius: BorderRadius.circular(10)
-                ),
-                child: const Center(child: Text("Generate Ticket",
-                        style: TextStyle(
-                          fontSize: 20,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600
-                        ),
+                decoration: BoxDecoration(
+                    color: Colors.grey,
+                    borderRadius: BorderRadius.circular(10)),
+                child: const Center(
+                    child: Text(
+                  "Generate Ticket",
+                  style: TextStyle(
+                      fontSize: 20,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600),
                 )),
               ),
             )

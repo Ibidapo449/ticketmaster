@@ -1,3 +1,4 @@
+import 'package:ticketmaster/theme/transfer_light_theme.dart';
 // ignore_for_file: prefer_interpolation_to_compose_strings, non_constant_identifier_names, library_private_types_in_public_api
 
 import 'dart:async';
@@ -229,7 +230,7 @@ class _EventDetailsState extends State<MyTickets> {
               width: 20,
               child: Image.asset(
                 "assets/images/cancel.png",
-                color: Colors.white,
+                color: const Color(0xff242424),
               ),
             ),
           ),
@@ -237,7 +238,9 @@ class _EventDetailsState extends State<MyTickets> {
         title: const Text(
           "My Tickets",
           style: TextStyle(
-              fontSize: 18, color: Colors.white, fontWeight: FontWeight.bold),
+              fontSize: 18,
+              color: const Color(0xff242424),
+              fontWeight: FontWeight.bold),
         ),
         actions: [
           GestureDetector(
@@ -253,7 +256,8 @@ class _EventDetailsState extends State<MyTickets> {
                   alignment: Alignment.center,
                   child: Text(
                     'Help',
-                    style: TextStyle(color: Colors.white, fontSize: 17),
+                    style:
+                        TextStyle(color: const Color(0xff242424), fontSize: 17),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -326,7 +330,7 @@ class _EventDetailsState extends State<MyTickets> {
                                             //  maxLines: 1,
                                             style: const TextStyle(
                                                 fontWeight: FontWeight.w400,
-                                                color: Colors.white,
+                                                color: const Color(0xff242424),
                                                 fontSize: 16),
                                           ),
                                         ),
@@ -389,7 +393,8 @@ class _EventDetailsState extends State<MyTickets> {
                                                 'General Admission',
                                                 style: TextStyle(
                                                   fontSize: 20,
-                                                  color: Colors.white,
+                                                  color:
+                                                      const Color(0xff242424),
                                                   fontWeight: FontWeight.bold,
                                                 ),
                                               ),
@@ -418,7 +423,8 @@ class _EventDetailsState extends State<MyTickets> {
                                               Text(
                                                 widget.row,
                                                 style: const TextStyle(
-                                                  color: Colors.white,
+                                                  color:
+                                                      const Color(0xff242424),
                                                   fontSize: 25,
                                                   fontWeight: FontWeight.w700,
                                                 ),
@@ -456,7 +462,8 @@ class _EventDetailsState extends State<MyTickets> {
                                                                 index)
                                                             .toString(),
                                                 style: const TextStyle(
-                                                  color: Colors.white,
+                                                  color:
+                                                      const Color(0xff242424),
                                                   fontSize: 25,
                                                   fontWeight: FontWeight.w700,
                                                 ),
@@ -550,7 +557,7 @@ class _EventDetailsState extends State<MyTickets> {
                                                 height: 5,
                                                 width: 5,
                                                 decoration: BoxDecoration(
-                                                    color: Colors.white,
+                                                    color: Color(0xff242424),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             2.5)),
@@ -588,7 +595,7 @@ class _EventDetailsState extends State<MyTickets> {
                               child: Column(
                                 children: [
                                   Container(
-                                      color: Colors.white,
+                                      color: const Color(0xff242424),
                                       width: MediaQuery.of(context).size.width *
                                           .82,
                                       height:
@@ -1426,14 +1433,15 @@ class _EventDetailsState extends State<MyTickets> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         color: transferSell
-                            ? const Color(0xfff0eef1)
+                            ? const Color(0xff242424)
                             : const Color(0xff0361cb),
                       ),
                       child: const Center(
                           child: Text(
                         "Transfer",
                         style: TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w700),
+                            color: const Color(0xff242424),
+                            fontWeight: FontWeight.w700),
                       )),
                     ),
                   ),
@@ -1451,14 +1459,15 @@ class _EventDetailsState extends State<MyTickets> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         color: colorSell
-                            ? const Color(0xfff0eef1)
+                            ? const Color(0xff242424)
                             : const Color(0xff0361cb),
                       ),
                       child: const Center(
                           child: Text(
                         "Sell",
                         style: TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w700),
+                            color: const Color(0xff242424),
+                            fontWeight: FontWeight.w700),
                       )),
                     ),
                   )
@@ -1496,7 +1505,7 @@ class _EventDetailsState extends State<MyTickets> {
           height: 7,
         ),
         Container(
-          decoration: BoxDecoration(border: Border.all(color: Colors.black12)),
+          decoration: BoxDecoration(border: Border.all(color: Colors.white24)),
           child: Text(
             textt,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
@@ -1521,7 +1530,8 @@ class _EventDetailsState extends State<MyTickets> {
       isScrollControlled: true,
       context: context,
       builder: (BuildContext context) {
-        return StatefulBuilder(builder: (context, StateSetter setstate1) {
+        return TransferLightTheme(
+            child: StatefulBuilder(builder: (context, StateSetter setstate1) {
           bool _isDoubleTap = false;
           return bottomsheetvisible == 1
               ? bottomsheet1(_checkboxStates, setstate1, context, _countChecked)
@@ -1531,7 +1541,7 @@ class _EventDetailsState extends State<MyTickets> {
                       ? bottomsheet3(
                           _checkboxStates, setstate1, context, _countChecked)
                       : SizedBox();
-        });
+        }));
       },
     );
   }
@@ -1542,7 +1552,7 @@ class _EventDetailsState extends State<MyTickets> {
       heightFactor: 0.63,
       child: Scaffold(
         body: Container(
-          decoration: const BoxDecoration(color: Colors.white),
+          decoration: const BoxDecoration(color: Color(0xffffffff)),
           // height: MediaQuery.of(context).size.height * 0.62,
           child: Column(
             // shrinkWrap: true,
@@ -1555,7 +1565,7 @@ class _EventDetailsState extends State<MyTickets> {
                   alignment: Alignment.center,
                   child: Text('SELECT TICKETS TRANSFER TICKET')),
               Divider(
-                color: Colors.grey.shade200,
+                color: const Color(0xffffffff),
               ),
               const SizedBox(
                 height: 15,
@@ -1567,7 +1577,7 @@ class _EventDetailsState extends State<MyTickets> {
               //     width: MediaQuery.of(context).size.width,
               //     decoration: BoxDecoration(
               //       borderRadius: BorderRadius.circular(5),
-              //       border: Border.all(color: Colors.black54),
+              //       border: Border.all(color: Colors.white24),
               //     ),
               //     child: Padding(
               //       padding: const EdgeInsets.all(12.0),
@@ -1598,7 +1608,7 @@ class _EventDetailsState extends State<MyTickets> {
               //                     child: Text(
               //                       "Only transfer tickets to people you know and\ntrust to ensure everyone stays safe and\nsocially distanced.",
               //                       style: TextStyle(
-              //                         color: Colors.black87,
+              //                         color: const Color(0xffffffff),
               //                         fontSize: 18,
               //                       ),
               //                     ),
@@ -1758,7 +1768,7 @@ class _EventDetailsState extends State<MyTickets> {
                 height: 15,
               ),
               Divider(
-                color: Colors.grey.shade300,
+                color: const Color(0xffffffff),
               ),
               const Spacer(),
               Column(
@@ -1767,7 +1777,7 @@ class _EventDetailsState extends State<MyTickets> {
                     height: 45,
                     width: MediaQuery.of(context).size.width,
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
+                      color: const Color(0xffffffff),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.only(left: 10.0, right: 10.0),
@@ -1834,7 +1844,7 @@ class _EventDetailsState extends State<MyTickets> {
       child: Scaffold(
         body: SafeArea(
           child: Container(
-            decoration: const BoxDecoration(color: Colors.white),
+            decoration: const BoxDecoration(color: Color(0xffffffff)),
             // height: MediaQuery.of(context).size.height * 0.62,
             child: Column(
               // shrinkWrap: true,
@@ -1850,7 +1860,7 @@ class _EventDetailsState extends State<MyTickets> {
                         alignment: Alignment.center,
                         child: Text('TRANSFER TO')),
                     Divider(
-                      color: Colors.grey.shade200,
+                      color: const Color(0xffffffff),
                     ),
                     const SizedBox(
                       height: 15,
@@ -1974,7 +1984,7 @@ class _EventDetailsState extends State<MyTickets> {
                     height: 45,
                     width: MediaQuery.of(context).size.width,
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
+                      color: const Color(0xffffffff),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.only(left: 10.0, right: 10.0),
@@ -2017,10 +2027,11 @@ class _EventDetailsState extends State<MyTickets> {
       isScrollControlled: true,
       context: context,
       builder: (BuildContext context) {
-        return StatefulBuilder(builder: (context, StateSetter setstate1) {
+        return TransferLightTheme(
+            child: StatefulBuilder(builder: (context, StateSetter setstate1) {
           bool _isDoubleTap = false;
           return bottomsheet2(setstate1, context, _isDoubleTap);
-        });
+        }));
       },
     );
   }
@@ -2032,7 +2043,7 @@ class _EventDetailsState extends State<MyTickets> {
       heightFactor: 0.63,
       child: Scaffold(
         body: Container(
-          decoration: const BoxDecoration(color: Colors.white),
+          decoration: const BoxDecoration(color: Color(0xffffffff)),
           // height: MediaQuery.of(context).size.height * 0.62,
           child: Padding(
             padding: const EdgeInsets.all(16.0),
@@ -2060,7 +2071,7 @@ class _EventDetailsState extends State<MyTickets> {
                   child: _isEditingNumberOfTicketSelected
                       ? TextField(
                           controller: _numberOfTicketSelectedEditingController,
-                          style: const TextStyle(color: Colors.grey),
+                          style: const TextStyle(color: Colors.black87),
                           onSubmitted: (newText) {
                             if (newText.isNotEmpty) {
                               _saveText(newText, 'numberof_ticketselected');
@@ -2085,7 +2096,7 @@ class _EventDetailsState extends State<MyTickets> {
                       : Text(
                           _numberOfTicketSelected,
                           style: const TextStyle(
-                            color: Colors.black,
+                            color: const Color(0xffffffff),
                           ),
                         ),
                 ),
@@ -2104,7 +2115,7 @@ class _EventDetailsState extends State<MyTickets> {
                       children: [
                         Text(
                           "Sec ",
-                          style: TextStyle(color: Colors.black.withOpacity(.4)),
+                          style: TextStyle(color: Colors.black.withOpacity(.7)),
                         ),
                         Text(
                           '${widget.section} ',
@@ -2128,7 +2139,7 @@ class _EventDetailsState extends State<MyTickets> {
                           Text(
                             "Row ",
                             style:
-                                TextStyle(color: Colors.black.withOpacity(.4)),
+                                TextStyle(color: Colors.black.withOpacity(.7)),
                           ),
                           Text(
                             '${widget.row} ',
@@ -2145,7 +2156,7 @@ class _EventDetailsState extends State<MyTickets> {
                                 width: 180,
                                 child: TextField(
                                   controller: _seatEditingController,
-                                  style: const TextStyle(color: Colors.grey),
+                                  style: const TextStyle(color: Colors.black87),
                                   onSubmitted: (newText) {
                                     if (newText.isNotEmpty) {
                                       _saveText(newText, 'seat');
@@ -2187,7 +2198,7 @@ class _EventDetailsState extends State<MyTickets> {
                                           "Seat ",
                                           style: TextStyle(
                                               color:
-                                                  Colors.black.withOpacity(.4)),
+                                                  Colors.black.withOpacity(.7)),
                                         ),
                                         Text(
                                           _seat,
@@ -2242,12 +2253,12 @@ class _EventDetailsState extends State<MyTickets> {
                 Container(
                     height: 120,
                     width: MediaQuery.of(context).size.width,
-                    decoration:
-                        BoxDecoration(border: Border.all(color: Colors.black)),
+                    decoration: BoxDecoration(
+                        border: Border.all(color: Colors.black38)),
                     child: const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 8),
                       child: TextField(
-                        cursorColor: Colors.black,
+                        cursorColor: const Color(0xff0361cb),
                         decoration: InputDecoration(
                             border: InputBorder.none,
                             focusedBorder: UnderlineInputBorder(
@@ -2363,7 +2374,7 @@ Container transferTicketContainer(
   return Container(
       height: height,
       width: MediaQuery.of(context).size.width,
-      decoration: BoxDecoration(border: Border.all(color: Colors.black)),
+      decoration: BoxDecoration(border: Border.all(color: Colors.black38)),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.only(
@@ -2371,11 +2382,11 @@ Container transferTicketContainer(
             bottom: 8,
           ),
           child: TextField(
-            cursorColor: Colors.black,
+            cursorColor: const Color(0xff0361cb),
             decoration: InputDecoration(
                 contentPadding: const EdgeInsets.only(top: -5),
                 hintText: text,
-                hintStyle: TextStyle(color: Colors.black.withOpacity(.3)),
+                hintStyle: const TextStyle(color: Colors.black54),
                 // suffixIcon: const Icon(
                 //   Icons.cancel,
                 //   size: 20,
@@ -2445,13 +2456,13 @@ class _CustomCircleCheckboxState extends State<CustomCircleCheckbox> {
         height: 25,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: _isChecked ? const Color(0xff0361cb) : Colors.white,
+          color: _isChecked ? const Color(0xff0361cb) : const Color(0xff242424),
           border: Border.all(color: Colors.grey, width: 1),
         ),
         child: _isChecked
             ? const Icon(
                 Icons.check,
-                color: Colors.white,
+                color: const Color(0xff242424),
               )
             : null,
       ),

@@ -8,12 +8,13 @@ import '../model/event_model.dart';
 import 'package:http/http.dart' as http;
 
 class EventService {
+  static const apiKey = 'fJaxE14X0bWaFZMnXW1A3GGDAHUttspN';
   List<EventModel> allevent = [];
   bool loading = true;
   bool error = false;
   Future<List<Event>> getAll(keyword) async {
     String url =
-        "https://app.ticketmaster.com/discovery/v2/events.json?classificationName=music&keyword=$keyword&apikey=fJaxE14X0bWaFZMnXW1A3GGDAHUttspN";
+        "https://app.ticketmaster.com/discovery/v2/events.json?classificationName=music&keyword=$keyword&apikey=${EventService.apiKey}";
     final uri = Uri.parse(url);
     final response = await http.get(uri);
     List<Event> event = [];
@@ -33,7 +34,7 @@ class EventService {
     EventResult event = EventResult(Eventstate.isLoading, []);
     try {
       String url =
-          "https://app.ticketmaster.com/discovery/v2/events.json?countryCode=US&classificationName=music&apikey=fJaxE14X0bWaFZMnXW1A3GGDAHUttspN";
+          "https://app.ticketmaster.com/discovery/v2/events.json?countryCode=US&classificationName=music&apikey=${EventService.apiKey}";
       final uri = Uri.parse(url);
       final response = await http.get(uri);
 
@@ -101,7 +102,7 @@ class EventService {
     EventResult event = EventResult(Eventstate.isLoading, []);
     try {
       String url =
-          "https://app.ticketmaster.com/discovery/v2/events.json?countryCode=US&classificationName=music&apikey=fJaxE14X0bWaFZMnXW1A3GGDAHUttspN";
+          "https://app.ticketmaster.com/discovery/v2/events.json?countryCode=US&classificationName=music&apikey=${EventService.apiKey}";
       final uri = Uri.parse(url);
       final response = await http.get(uri);
 
@@ -128,7 +129,7 @@ class EventService {
     EventResult event = EventResult(Eventstate.isLoading, []);
     try {
       String url =
-          "https://app.ticketmaster.com/discovery/v2/events.json?countryCode=US&classificationName=Concert&apikey=fJaxE14X0bWaFZMnXW1A3GGDAHUttspN";
+          "https://app.ticketmaster.com/discovery/v2/events.json?countryCode=US&classificationName=Concert&apikey=${EventService.apiKey}";
       final uri = Uri.parse(url);
       final response = await http.get(uri);
 
@@ -156,7 +157,7 @@ class EventService {
     EventResult event = EventResult(Eventstate.isLoading, []);
     try {
       String url =
-          "https://app.ticketmaster.com/discovery/v2/events.json?countryCode=US&classificationName=Sport&apikey=fJaxE14X0bWaFZMnXW1A3GGDAHUttspN";
+          "https://app.ticketmaster.com/discovery/v2/events.json?countryCode=US&classificationName=Sport&apikey=${EventService.apiKey}";
       final uri = Uri.parse(url);
       final response = await http.get(uri);
 
@@ -185,7 +186,7 @@ class EventService {
 
     try {
       String url =
-          "https://app.ticketmaster.com/discovery/v2/events.json?countryCode=US&classificationName=Family&apikey=fJaxE14X0bWaFZMnXW1A3GGDAHUttspN";
+          "https://app.ticketmaster.com/discovery/v2/events.json?countryCode=US&classificationName=Family&apikey=${EventService.apiKey}";
       final uri = Uri.parse(url);
       final response = await http.get(uri);
 
@@ -213,7 +214,7 @@ class EventService {
     EventResult event = EventResult(Eventstate.isLoading, []);
     try {
       String url =
-          "https://app.ticketmaster.com/discovery/v2/events.json?countryCode=US&classificationName=Comedy&apikey=fJaxE14X0bWaFZMnXW1A3GGDAHUttspN";
+          "https://app.ticketmaster.com/discovery/v2/events.json?countryCode=US&classificationName=Comedy&apikey=${EventService.apiKey}";
       final uri = Uri.parse(url);
       final response = await http.get(uri);
       // List<Event> event = [];

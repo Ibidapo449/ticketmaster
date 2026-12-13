@@ -233,7 +233,7 @@ class _FormScreenState extends State<FormScreen> {
                       Container(
                         width: MediaQuery.of(context).size.width * 0.42,
                         decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black54),
+                            border: Border.all(color: Colors.white24),
                             borderRadius: BorderRadius.circular(5)),
                         child: TextFormField(
                           // initialValue: getvalue.artistName,
@@ -249,14 +249,14 @@ class _FormScreenState extends State<FormScreen> {
                                   EdgeInsets.symmetric(horizontal: 5),
                               labelText: 'Artist Name',
                               border: InputBorder.none,
-                              fillColor: Colors.black54,
+                              fillColor: Color(0xff111111),
                               focusColor: Colors.black54),
                         ),
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.42,
                         decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black54),
+                            border: Border.all(color: Colors.white24),
                             borderRadius: BorderRadius.circular(5)),
                         child: TextFormField(
                           // initialValue: getvalue.eventName,
@@ -272,7 +272,7 @@ class _FormScreenState extends State<FormScreen> {
                                   EdgeInsets.symmetric(horizontal: 5),
                               labelText: 'Event Name',
                               border: InputBorder.none,
-                              fillColor: Colors.black54,
+                              fillColor: Color(0xff111111),
                               focusColor: Colors.black54),
                         ),
                       ),
@@ -287,7 +287,7 @@ class _FormScreenState extends State<FormScreen> {
                       Container(
                         width: MediaQuery.of(context).size.width * 0.42,
                         decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black54),
+                            border: Border.all(color: Colors.white24),
                             borderRadius: BorderRadius.circular(5)),
                         child: TextFormField(
                           // initialValue: getvalue.section,
@@ -303,14 +303,14 @@ class _FormScreenState extends State<FormScreen> {
                                   EdgeInsets.symmetric(horizontal: 5),
                               labelText: 'Section',
                               border: InputBorder.none,
-                              fillColor: Colors.black54,
+                              fillColor: Color(0xff111111),
                               focusColor: Colors.black54),
                         ),
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.42,
                         decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black54),
+                            border: Border.all(color: Colors.white24),
                             borderRadius: BorderRadius.circular(5)),
                         child: TextFormField(
                           controller: rowController,
@@ -325,7 +325,7 @@ class _FormScreenState extends State<FormScreen> {
                                   EdgeInsets.symmetric(horizontal: 5),
                               labelText: 'Row',
                               border: InputBorder.none,
-                              fillColor: Colors.black54,
+                              fillColor: Color(0xff111111),
                               focusColor: Colors.black54),
                         ),
                       ),
@@ -340,7 +340,7 @@ class _FormScreenState extends State<FormScreen> {
                       Container(
                         width: MediaQuery.of(context).size.width * 0.42,
                         decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black54),
+                            border: Border.all(color: Colors.white24),
                             borderRadius: BorderRadius.circular(5)),
                         child: TextFormField(
                           controller: seatController,
@@ -355,14 +355,14 @@ class _FormScreenState extends State<FormScreen> {
                                   EdgeInsets.symmetric(horizontal: 5),
                               labelText: 'Seat',
                               border: InputBorder.none,
-                              fillColor: Colors.black54,
+                              fillColor: Color(0xff111111),
                               focusColor: Colors.black54),
                         ),
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.42,
                         decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black54),
+                            border: Border.all(color: Colors.white24),
                             borderRadius: BorderRadius.circular(5)),
                         child: TextFormField(
                           controller: dateController,
@@ -377,7 +377,7 @@ class _FormScreenState extends State<FormScreen> {
                                   EdgeInsets.symmetric(horizontal: 5),
                               labelText: 'date',
                               border: InputBorder.none,
-                              fillColor: Colors.black54,
+                              fillColor: Color(0xff111111),
                               focusColor: Colors.black54),
                         ),
                       ),
@@ -392,7 +392,7 @@ class _FormScreenState extends State<FormScreen> {
                       Container(
                         width: MediaQuery.of(context).size.width * 0.42,
                         decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black54),
+                            border: Border.all(color: Colors.white24),
                             borderRadius: BorderRadius.circular(5)),
                         child: TextFormField(
                           controller: locationController,
@@ -407,14 +407,14 @@ class _FormScreenState extends State<FormScreen> {
                                   EdgeInsets.symmetric(horizontal: 5),
                               labelText: 'Location',
                               border: InputBorder.none,
-                              fillColor: Colors.black54,
+                              fillColor: Color(0xff111111),
                               focusColor: Colors.black54),
                         ),
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.42,
                         decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black54),
+                            border: Border.all(color: Colors.white24),
                             borderRadius: BorderRadius.circular(5)),
                         child: TextFormField(
                           controller: timeController,
@@ -429,7 +429,7 @@ class _FormScreenState extends State<FormScreen> {
                                   EdgeInsets.symmetric(horizontal: 5),
                               labelText: 'time',
                               border: InputBorder.none,
-                              fillColor: Colors.black54,
+                              fillColor: Color(0xff111111),
                               focusColor: Colors.black54),
                         ),
                       ),
@@ -444,7 +444,7 @@ class _FormScreenState extends State<FormScreen> {
                       Container(
                         width: MediaQuery.of(context).size.width * 0.42,
                         decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black54),
+                            border: Border.all(color: Colors.white24),
                             borderRadius: BorderRadius.circular(5)),
                         child: TextFormField(
                           controller: addressController,
@@ -459,7 +459,7 @@ class _FormScreenState extends State<FormScreen> {
                                   EdgeInsets.symmetric(horizontal: 5),
                               labelText: 'Address',
                               border: InputBorder.none,
-                              fillColor: Colors.black54,
+                              fillColor: Color(0xff111111),
                               focusColor: Colors.black54),
                         ),
                       ),
@@ -474,7 +474,7 @@ class _FormScreenState extends State<FormScreen> {
                       Container(
                         width: MediaQuery.of(context).size.width * 0.42,
                         decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black54),
+                            border: Border.all(color: Colors.white24),
                             borderRadius: BorderRadius.circular(5)),
                         child: TextFormField(
                           controller: ticketTypeController,
@@ -489,14 +489,14 @@ class _FormScreenState extends State<FormScreen> {
                                   EdgeInsets.symmetric(horizontal: 5),
                               labelText: 'Ticket Type',
                               border: InputBorder.none,
-                              fillColor: Colors.black54,
+                              fillColor: Color(0xff111111),
                               focusColor: Colors.black54),
                         ),
                       ),
                       Container(
                         width: MediaQuery.of(context).size.width * 0.42,
                         decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black54),
+                            border: Border.all(color: Colors.white24),
                             borderRadius: BorderRadius.circular(5)),
                         child: TextFormField(
                           controller: levelController,
@@ -511,7 +511,7 @@ class _FormScreenState extends State<FormScreen> {
                                   EdgeInsets.symmetric(horizontal: 5),
                               labelText: 'level',
                               border: InputBorder.none,
-                              fillColor: Colors.black54,
+                              fillColor: Color(0xff111111),
                               focusColor: Colors.black54),
                         ),
                       ),
@@ -526,7 +526,7 @@ class _FormScreenState extends State<FormScreen> {
                       Container(
                         width: MediaQuery.of(context).size.width * 0.42,
                         decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black54),
+                            border: Border.all(color: Colors.white24),
                             borderRadius: BorderRadius.circular(5)),
                         child: TextFormField(
                           controller: numberOfTicketsController,
@@ -541,14 +541,14 @@ class _FormScreenState extends State<FormScreen> {
                                   EdgeInsets.symmetric(horizontal: 5),
                               labelText: 'Number of Tickets',
                               border: InputBorder.none,
-                              fillColor: Colors.black54,
+                              fillColor: Color(0xff111111),
                               focusColor: Colors.black54),
                         ),
                       ),
                       // Container(
                       //   width: MediaQuery.of(context).size.width * 0.42,
                       //   decoration: BoxDecoration(
-                      //       border: Border.all(color: Colors.black54),
+                      //       border: Border.all(color: Colors.white24),
                       //       borderRadius: BorderRadius.circular(5)),
                       //   child: TextFormField(
                       //     controller: _levelController,
@@ -563,7 +563,7 @@ class _FormScreenState extends State<FormScreen> {
                       //             EdgeInsets.symmetric(horizontal: 5),
                       //         labelText: 'level',
                       //         border: InputBorder.none,
-                      //         fillColor: Colors.black54,
+                      //         fillColor: Color(0xff111111),
                       //         focusColor: Colors.black54),
                       //   ),
                       // ),
@@ -575,7 +575,7 @@ class _FormScreenState extends State<FormScreen> {
                   Container(
                     width: MediaQuery.of(context).size.width * 0.82,
                     decoration: BoxDecoration(
-                        border: Border.all(color: Colors.black54),
+                        border: Border.all(color: Colors.white24),
                         borderRadius: BorderRadius.circular(5)),
                     child: TextFormField(
                       controller: imageUrlController,
@@ -589,7 +589,7 @@ class _FormScreenState extends State<FormScreen> {
                           contentPadding: EdgeInsets.symmetric(horizontal: 5),
                           labelText: 'Image Url',
                           border: InputBorder.none,
-                          fillColor: Colors.black54,
+                          fillColor: Color(0xff111111),
                           focusColor: Colors.black54),
                     ),
                   ),

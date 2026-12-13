@@ -85,7 +85,7 @@ class _TicketCardState extends State<TicketCard> {
     final colorProv = context.watch<ColorProvider>();
     return Card(
       elevation: 2,
-      color: Colors.white,
+      color: const Color(0xff242424),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
       ),
